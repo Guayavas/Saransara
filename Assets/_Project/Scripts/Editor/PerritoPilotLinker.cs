@@ -12,6 +12,7 @@ namespace HablaConmigo.Editor
 {
     public static class PerritoPilotLinker
     {
+        private const string PreferredV2ModelPath = "Assets/_Project/Art/Models/perrito_v2.glb";
         private const string PerritoArtDir = "Assets/_Project/Art/Characters/Perrito";
         private const string PreferredModelPath = PerritoArtDir + "/Perrito.glb";
         private const string PerritoAssetPath = "Assets/_Project/Data/Characters/Character_Perrito.asset";
@@ -151,6 +152,7 @@ namespace HablaConmigo.Editor
 
         private static string FindModelPath()
         {
+            if (File.Exists(PreferredV2ModelPath)) return PreferredV2ModelPath;
             if (File.Exists(PreferredModelPath)) return PreferredModelPath;
             if (!Directory.Exists(PerritoArtDir)) return null;
 
@@ -165,21 +167,44 @@ namespace HablaConmigo.Editor
 
         private static Vector3 EstimateFaceOffsetFromHeadBounds(Transform head)
         {
-            Renderer[] renderers = head.GetComponentsInChildren<Renderer>(true);
-            if (renderers.Length == 0)
+            MeshFilter[] filters = head.GetComponentsInChildren<MeshFilter>(true);
+            bool hasBounds = false;
+            Bounds localBounds = default;
+
+            foreach (MeshFilter mf in filters)
+            {
+                if (mf == null || mf.sharedMesh == null) continue;
+                Bounds mb = mf.sharedMesh.bounds;
+                Vector3 c = mb.center;
+                Vector3 e = mb.extents;
+                for (int sx = -1; sx <= 1; sx += 2)
+                {
+                    for (int sy = -1; sy <= 1; sy += 2)
+                    {
+                        for (int sz = -1; sz <= 1; sz += 2)
+                        {
+                            Vector3 worldCorner = mf.transform.TransformPoint(c + new Vector3(e.x * sx, e.y * sy, e.z * sz));
+                            Vector3 headLocalCorner = head.InverseTransformPoint(worldCorner);
+                            if (!hasBounds)
+                            {
+                                localBounds = new Bounds(headLocalCorner, Vector3.zero);
+                                hasBounds = true;
+                            }
+                            else
+                            {
+                                localBounds.Encapsulate(headLocalCorner);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!hasBounds)
             {
                 return new Vector3(0f, 0.44f, -0.49f);
             }
 
-            Bounds worldBounds = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++)
-            {
-                worldBounds.Encapsulate(renderers[i].bounds);
-            }
-
-            Vector3 localCenter = head.InverseTransformPoint(worldBounds.center);
-            Vector3 localFront = head.InverseTransformPoint(new Vector3(worldBounds.center.x, worldBounds.center.y, worldBounds.min.z));
-            return new Vector3(localCenter.x, localCenter.y, localFront.z - 0.045f);
+            return new Vector3(localBounds.center.x, localBounds.center.y, localBounds.min.z - 0.045f);
         }
 
         private static string RunPilotCheck(CharacterDefinitionSO def, GameObject modelAsset)
