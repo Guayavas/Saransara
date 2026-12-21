@@ -18,6 +18,13 @@ MonoBehaviour:
   modelPrefab: {fileID: 4975735684094213728, guid: 5dd7454f7ddef5e4a9279aff6303bb81, type: 3}
   modelLocalOffset: {x: 0, y: 0, z: 0}
   modelLocalScale: {x: 1, y: 1, z: 1}
+  useRealModel: 0
+  realModelPrefab: {fileID: 0}
+  realModelLocalOffset: {x: 0, y: 0, z: 0}
+  realModelLocalRotation: {x: 0, y: 0, z: 0}
+  realModelLocalScale: {x: 1, y: 1, z: 1}
+  realFaceLocalOffset: {x: 0, y: 0.44, z: -0.49}
+  realFaceScale: 0.68
   faceLocalOffset: {x: 0, y: 1.54, z: -0.56}
   faceScale: 0.74
   expressionSet: {fileID: 11400000, guid: eeb7d327527460342ab8ec9053b8977a, type: 2}

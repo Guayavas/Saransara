@@ -14,6 +14,17 @@ namespace HablaConmigo.Characters
         public Vector3 modelLocalOffset = Vector3.zero;
         public Vector3 modelLocalScale = Vector3.one;
 
+        [Header("Blockbench Pilot Model (Optional)")]
+        public bool useRealModel;
+        public GameObject realModelPrefab;
+        public Vector3 realModelLocalOffset = Vector3.zero;
+        public Vector3 realModelLocalRotation = Vector3.zero;
+        public Vector3 realModelLocalScale = Vector3.one;
+        public Vector3 realFaceLocalOffset = new Vector3(0f, 0.44f, -0.49f);
+        public float realFaceScale = 0.68f;
+
+        public bool HasActiveRealModel => useRealModel && realModelPrefab != null;
+
         [Header("2D Face Overlay")]
         public Vector3 faceLocalOffset = new Vector3(0f, 1.55f, -0.52f);
         public float faceScale = 0.62f;

@@ -12,19 +12,27 @@ namespace HablaConmigo.Characters
         [SerializeField] private Transform visualBounceRoot;
         [SerializeField] private Transform modelRoot;
         [SerializeField] private FaceExpressionController faceController;
+        [SerializeField] private bool useRealModels = true;
 
         private Vector3 _baseLocalPosition;
         private Vector3 _baseLocalScale = Vector3.one;
         private float _breathPhase;
         private float _animationSpeed = 1f;
         private float _motionFactor = 1f;
+        private float _clipPlaybackSpeed = 1f;
         private float _reactionTimer;
         private float _hopTimer;
         private bool _baseCached;
+        private Animation _legacyAnimation;
+        private Animator _animator;
+        private string _idleClipName;
+        private string _happyClipName;
+        private bool _hasModelClips;
 
         public CharacterDefinitionSO CurrentCharacter { get; private set; }
         public Transform ModelRoot => modelRoot;
         public FaceExpressionController FaceController => faceController;
+        public bool UseRealModels => useRealModels;
 
         private void Awake()
         {
@@ -41,11 +49,22 @@ namespace HablaConmigo.Characters
             };
         }
 
+        public static float ComputeClipPlaybackSpeed(SensoryPreset preset)
+        {
+            return preset.mode switch
+            {
+                SensoryMode.CalmaTotal => 0f,
+                SensoryMode.Equilibrado => Mathf.Clamp(preset.animationSpeed * 0.7f, 0.25f, 0.85f),
+                _ => Mathf.Max(0.25f, preset.animationSpeed)
+            };
+        }
+
         public void ApplySensoryPreset(SensoryPreset preset)
         {
             CacheBaseTransform();
             _animationSpeed = Mathf.Max(0.25f, preset.animationSpeed);
             _motionFactor = ComputeMotionFactor(preset);
+            _clipPlaybackSpeed = ComputeClipPlaybackSpeed(preset);
 
             if (_motionFactor <= 0f && visualBounceRoot != null)
             {
@@ -53,6 +72,8 @@ namespace HablaConmigo.Characters
                 visualBounceRoot.localPosition = _baseLocalPosition;
                 visualBounceRoot.localScale = _baseLocalScale;
             }
+
+            ApplyClipPlaybackState(false);
         }
 
         public void SetCharacter(CharacterDefinitionSO definition, FaceExpression initialExpression = FaceExpression.Neutral)
@@ -75,17 +96,20 @@ namespace HablaConmigo.Characters
                 Destroy(modelRoot.GetChild(i).gameObject);
             }
 
+            bool useReal = useRealModels && definition.HasActiveRealModel;
+            GameObject prefab = useReal ? definition.realModelPrefab : definition.modelPrefab;
             GameObject spawnedModel = null;
-            if (definition.modelPrefab != null)
+            if (prefab != null)
             {
-                spawnedModel = Instantiate(definition.modelPrefab, modelRoot);
-                spawnedModel.name = definition.modelPrefab.name;
-                spawnedModel.transform.localPosition = definition.modelLocalOffset;
-                spawnedModel.transform.localRotation = Quaternion.identity;
-                spawnedModel.transform.localScale = definition.modelLocalScale;
+                spawnedModel = Instantiate(prefab, modelRoot);
+                spawnedModel.name = prefab.name;
+                spawnedModel.transform.localPosition = useReal ? definition.realModelLocalOffset : definition.modelLocalOffset;
+                spawnedModel.transform.localRotation = useReal ? Quaternion.Euler(definition.realModelLocalRotation) : Quaternion.identity;
+                spawnedModel.transform.localScale = useReal ? definition.realModelLocalScale : definition.modelLocalScale;
             }
 
-            AttachFaceToModel(spawnedModel, definition);
+            AttachFaceToModel(spawnedModel, definition, useReal);
+            InitializeModelAnimations(spawnedModel);
 
             if (faceController != null)
             {
@@ -105,6 +129,29 @@ namespace HablaConmigo.Characters
             }
 
             _reactionTimer = Mathf.Max(0.1f, durationSeconds);
+            if (_hasModelClips)
+            {
+                if (_clipPlaybackSpeed > 0f && !string.IsNullOrEmpty(_happyClipName))
+                {
+                    if (_legacyAnimation != null)
+                    {
+                        AnimationState happyState = _legacyAnimation[_happyClipName];
+                        if (happyState != null) happyState.speed = _clipPlaybackSpeed;
+                        _legacyAnimation.CrossFade(_happyClipName, 0.15f);
+                        if (!string.IsNullOrEmpty(_idleClipName))
+                        {
+                            _legacyAnimation.CrossFadeQueued(_idleClipName, 0.2f);
+                        }
+                    }
+                    else if (_animator != null && _animator.runtimeAnimatorController != null)
+                    {
+                        _animator.speed = _clipPlaybackSpeed;
+                        _animator.CrossFade(_happyClipName, 0.15f);
+                    }
+                }
+                return;
+            }
+
             if (_motionFactor > 0f)
             {
                 _hopTimer = HopDurationSeconds;
@@ -118,13 +165,21 @@ namespace HablaConmigo.Characters
             if (_reactionTimer > 0f)
             {
                 _reactionTimer -= dt;
-                if (_reactionTimer <= 0f && faceController != null)
+                if (_reactionTimer <= 0f)
                 {
-                    faceController.SetExpression(FaceExpression.Neutral);
+                    if (faceController != null)
+                    {
+                        faceController.SetExpression(FaceExpression.Neutral);
+                    }
+
+                    if (_clipPlaybackSpeed > 0f && _animator != null && _animator.runtimeAnimatorController != null && !string.IsNullOrEmpty(_idleClipName))
+                    {
+                        _animator.CrossFade(_idleClipName, 0.2f);
+                    }
                 }
             }
 
-            if (visualBounceRoot == null || _motionFactor <= 0f)
+            if (_hasModelClips || visualBounceRoot == null || _motionFactor <= 0f)
             {
                 return;
             }
@@ -153,25 +208,147 @@ namespace HablaConmigo.Characters
                 _baseLocalPosition.z);
         }
 
-        private void AttachFaceToModel(GameObject spawnedModel, CharacterDefinitionSO definition)
+        private void InitializeModelAnimations(GameObject spawnedModel)
+        {
+            _legacyAnimation = null;
+            _animator = null;
+            _idleClipName = null;
+            _happyClipName = null;
+            _hasModelClips = false;
+
+            if (spawnedModel == null) return;
+
+            _legacyAnimation = spawnedModel.GetComponentInChildren<Animation>();
+            if (_legacyAnimation != null)
+            {
+                foreach (AnimationState state in _legacyAnimation)
+                {
+                    if (state == null || string.IsNullOrEmpty(state.name)) continue;
+                    string lower = state.name.ToLowerInvariant();
+                    if (lower.Contains("idle") && string.IsNullOrEmpty(_idleClipName))
+                    {
+                        _idleClipName = state.name;
+                        state.wrapMode = WrapMode.Loop;
+                    }
+                    else if (lower.Contains("happy") && string.IsNullOrEmpty(_happyClipName))
+                    {
+                        _happyClipName = state.name;
+                        state.wrapMode = WrapMode.Once;
+                    }
+                }
+
+                _hasModelClips = !string.IsNullOrEmpty(_idleClipName) || !string.IsNullOrEmpty(_happyClipName);
+                ApplyClipPlaybackState(true);
+                return;
+            }
+
+            _animator = spawnedModel.GetComponentInChildren<Animator>();
+            if (_animator != null && _animator.runtimeAnimatorController != null)
+            {
+                AnimationClip[] clips = _animator.runtimeAnimatorController.animationClips;
+                if (clips != null)
+                {
+                    for (int i = 0; i < clips.Length; i++)
+                    {
+                        if (clips[i] == null || string.IsNullOrEmpty(clips[i].name)) continue;
+                        string lower = clips[i].name.ToLowerInvariant();
+                        if (lower.Contains("idle") && string.IsNullOrEmpty(_idleClipName))
+                        {
+                            _idleClipName = clips[i].name;
+                        }
+                        else if (lower.Contains("happy") && string.IsNullOrEmpty(_happyClipName))
+                        {
+                            _happyClipName = clips[i].name;
+                        }
+                    }
+                }
+
+                _hasModelClips = !string.IsNullOrEmpty(_idleClipName) || !string.IsNullOrEmpty(_happyClipName);
+                ApplyClipPlaybackState(true);
+            }
+        }
+
+        private void ApplyClipPlaybackState(bool forceRestartIdle)
+        {
+            if (!_hasModelClips) return;
+
+            if (_legacyAnimation != null)
+            {
+                foreach (AnimationState state in _legacyAnimation)
+                {
+                    if (state != null) state.speed = _clipPlaybackSpeed;
+                }
+
+                if (_clipPlaybackSpeed <= 0f)
+                {
+                    if (!string.IsNullOrEmpty(_idleClipName))
+                    {
+                        _legacyAnimation.Play(_idleClipName);
+                        AnimationState idleState = _legacyAnimation[_idleClipName];
+                        if (idleState != null)
+                        {
+                            idleState.time = 0f;
+                            idleState.speed = 0f;
+                        }
+                        _legacyAnimation.Sample();
+                    }
+                    else
+                    {
+                        _legacyAnimation.Stop();
+                    }
+                    return;
+                }
+
+                if (!string.IsNullOrEmpty(_idleClipName) && (forceRestartIdle || !_legacyAnimation.isPlaying))
+                {
+                    _legacyAnimation.Play(_idleClipName);
+                }
+                return;
+            }
+
+            if (_animator != null && _animator.runtimeAnimatorController != null)
+            {
+                _animator.speed = _clipPlaybackSpeed;
+                if (forceRestartIdle && !string.IsNullOrEmpty(_idleClipName))
+                {
+                    _animator.Play(_idleClipName, 0, 0f);
+                }
+            }
+        }
+
+        private void AttachFaceToModel(GameObject spawnedModel, CharacterDefinitionSO definition, bool useReal)
         {
             if (faceController == null) return;
 
+            float scale = useReal ? definition.realFaceScale : definition.faceScale;
             Transform faceTransform = faceController.transform;
-            Transform anchor = spawnedModel != null ? FindChildRecursive(spawnedModel.transform, FaceAnchorName) : null;
+            Transform anchor = spawnedModel != null ? FindChildRecursiveIgnoreCase(spawnedModel.transform, FaceAnchorName) : null;
+            if (anchor == null && useReal && spawnedModel != null)
+            {
+                Transform head = FindChildRecursiveIgnoreCase(spawnedModel.transform, "head");
+                if (head != null)
+                {
+                    var generatedAnchor = new GameObject(FaceAnchorName);
+                    generatedAnchor.transform.SetParent(head, false);
+                    generatedAnchor.transform.localPosition = definition.realFaceLocalOffset;
+                    generatedAnchor.transform.localRotation = Quaternion.identity;
+                    anchor = generatedAnchor.transform;
+                }
+            }
+
             if (anchor != null)
             {
                 faceTransform.SetParent(anchor, false);
                 faceTransform.localPosition = Vector3.zero;
                 faceTransform.localRotation = Quaternion.identity;
-                faceTransform.localScale = Vector3.one * definition.faceScale;
+                faceTransform.localScale = Vector3.one * scale;
                 return;
             }
 
             faceTransform.SetParent(modelRoot, false);
-            faceTransform.localPosition = definition.faceLocalOffset;
+            faceTransform.localPosition = useReal ? definition.realFaceLocalOffset : definition.faceLocalOffset;
             faceTransform.localRotation = Quaternion.identity;
-            faceTransform.localScale = Vector3.one * definition.faceScale;
+            faceTransform.localScale = Vector3.one * scale;
         }
 
         private void CacheBaseTransform()
@@ -182,12 +359,12 @@ namespace HablaConmigo.Characters
             _baseCached = true;
         }
 
-        private static Transform FindChildRecursive(Transform root, string targetName)
+        public static Transform FindChildRecursiveIgnoreCase(Transform root, string targetName)
         {
-            if (root.name == targetName) return root;
+            if (string.Equals(root.name, targetName, System.StringComparison.OrdinalIgnoreCase)) return root;
             for (int i = 0; i < root.childCount; i++)
             {
-                Transform found = FindChildRecursive(root.GetChild(i), targetName);
+                Transform found = FindChildRecursiveIgnoreCase(root.GetChild(i), targetName);
                 if (found != null) return found;
             }
             return null;
