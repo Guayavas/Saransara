@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcd4d48c9cfc658468f20a7a3a936b97, type: 3}
+  m_Name: Character_Nino
+  m_EditorClassIdentifier: 
+  characterId: nino
+  displayName: "Ni\xF1o"
+  accentColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
+  modelPrefab: {fileID: 4975735684094213728, guid: 5dd7454f7ddef5e4a9279aff6303bb81, type: 3}
+  modelLocalOffset: {x: 0, y: 0, z: 0}
+  modelLocalScale: {x: 1, y: 1, z: 1}
+  faceLocalOffset: {x: 0, y: 1.54, z: -0.56}
+  faceScale: 0.74
+  expressionSet: {fileID: 11400000, guid: eeb7d327527460342ab8ec9053b8977a, type: 2}
+  greetings:
+  - Hola, {name}. Estoy listo para jugar contigo hoy.
+  - "Qu\xE9 gusto verte, {name}. Cuando quieras, toca una tarjeta de juego."
+  activitySoonTemplate: "\xA1Qu\xE9 buena elecci\xF3n! {activity} estar\xE1 disponible
+    pronto."

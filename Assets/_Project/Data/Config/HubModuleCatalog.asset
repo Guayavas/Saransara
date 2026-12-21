@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a3e14532853e5740916757cc5160c5b, type: 3}
+  m_Name: HubModuleCatalog
+  m_EditorClassIdentifier: 
+  modules:
+  - id: 0
+    title: Tarjetas Vivas
+    subtitle: Palabras, emociones y familia
+    sceneName: 03_Activity_Cards
+    cardColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
+    iconSprite: {fileID: 21300000, guid: 7d54ccad879a64746954ea21fc49c54f, type: 3}
+    enabledInCurrentVersion: 1
+    isImplemented: 0
+  - id: 1
+    title: "Caja M\xE1gica"
+    subtitle: Pistas y sorpresas divertidas
+    sceneName: 04_Activity_MagicBox
+    cardColor: {r: 0.8901961, g: 0.6431373, b: 0.23137255, a: 1}
+    iconSprite: {fileID: 21300000, guid: a73c0f796f5311e49b9dfad4eeae1b14, type: 3}
+    enabledInCurrentVersion: 1
+    isImplemented: 0
+  - id: 2
+    title: "Arma la Acci\xF3n"
+    subtitle: Crea frases y mira la escena
+    sceneName: 05_Activity_BuildAction
+    cardColor: {r: 0.36078432, g: 0.76862746, b: 0.5372549, a: 1}
+    iconSprite: {fileID: 21300000, guid: 6acc5ba5b78f0c64aa990d1bbb7410d1, type: 3}
+    enabledInCurrentVersion: 1
+    isImplemented: 0
+  - id: 3
+    title: Cuentos Cotidianos
+    subtitle: Historias interactivas en papel
+    sceneName: 06_Activity_Story
+    cardColor: {r: 0.9490196, g: 0.54901963, b: 0.49019608, a: 1}
+    iconSprite: {fileID: 21300000, guid: f5b1386801c991c49bf2e264dd2227d8, type: 3}
+    enabledInCurrentVersion: 1
+    isImplemented: 0
+  - id: 4
+    title: Escritura
+    subtitle: Fase 2
+    sceneName: 
+    cardColor: {r: 0.49411765, g: 0.60784316, b: 0.72156864, a: 1}
+    iconSprite: {fileID: 0}
+    enabledInCurrentVersion: 0
+    isImplemented: 0
+  - id: 5
+    title: "Matem\xE1ticas Cotidianas"
+    subtitle: Fase 2
+    sceneName: 
+    cardColor: {r: 0.53333336, g: 0.70980394, b: 0.60784316, a: 1}
+    iconSprite: {fileID: 0}
+    enabledInCurrentVersion: 0
+    isImplemented: 0

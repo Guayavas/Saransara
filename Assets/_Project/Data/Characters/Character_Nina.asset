@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcd4d48c9cfc658468f20a7a3a936b97, type: 3}
+  m_Name: Character_Nina
+  m_EditorClassIdentifier: 
+  characterId: nina
+  displayName: "Ni\xF1a"
+  accentColor: {r: 0.9490196, g: 0.54901963, b: 0.49019608, a: 1}
+  modelPrefab: {fileID: 3485244796996026632, guid: a0c931a362f38c34fa1927c1c7edd37c, type: 3}
+  modelLocalOffset: {x: 0, y: 0, z: 0}
+  modelLocalScale: {x: 1, y: 1, z: 1}
+  faceLocalOffset: {x: 0, y: 1.54, z: -0.56}
+  faceScale: 0.74
+  expressionSet: {fileID: 11400000, guid: eeb7d327527460342ab8ec9053b8977a, type: 2}
+  greetings:
+  - "Hola, {name}. Qu\xE9 bueno compartir este rato contigo."
+  - "Aqu\xED estoy para acompa\xF1arte, {name}. Elige a qu\xE9 jugamos."
+  activitySoonTemplate: "\xA1Qu\xE9 buena elecci\xF3n! {activity} estar\xE1 disponible
+    pronto."

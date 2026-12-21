@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using HablaConmigo.Caregiver;
 using HablaConmigo.Core;
 using HablaConmigo.Data;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,20 +22,27 @@ namespace HablaConmigo.UI
         [Header("Profiles List")]
         [SerializeField] private Transform profileListContainer;
         [SerializeField] private ProfileCardView profileCardTemplate;
-        [SerializeField] private Text emptyStateText;
-        [SerializeField] private Text statusBannerText;
+        [SerializeField] private TextMeshProUGUI emptyStateText;
+        [SerializeField] private TextMeshProUGUI statusBannerText;
         [SerializeField] private CooldownButton openCreateProfileButton;
         [SerializeField] private CooldownButton caregiverZoneButton;
 
-        [Header("Create Profile Modal")]
+        [Header("Create / Edit Profile Modal")]
         [SerializeField] private GameObject createModalRoot;
-        [SerializeField] private InputField newProfileNameInput;
+        [SerializeField] private TextMeshProUGUI createModalTitleText;
+        [SerializeField] private TMP_InputField newProfileNameInput;
         [SerializeField] private CooldownButton newStar1Button;
         [SerializeField] private CooldownButton newStar2Button;
         [SerializeField] private CooldownButton newStar3Button;
-        [SerializeField] private Text createFeedbackText;
+        [SerializeField] private TextMeshProUGUI createFeedbackText;
         [SerializeField] private CooldownButton createConfirmButton;
         [SerializeField] private CooldownButton createCancelButton;
+
+        [Header("Delete Profile Modal")]
+        [SerializeField] private GameObject deleteModalRoot;
+        [SerializeField] private TextMeshProUGUI deleteMessageText;
+        [SerializeField] private CooldownButton deleteConfirmButton;
+        [SerializeField] private CooldownButton deleteCancelButton;
 
         [Header("Parental Gate")]
         [SerializeField] private ParentalGateController parentalGate;
@@ -44,6 +52,8 @@ namespace HablaConmigo.UI
         private ProfilesStoreData _profilesStore;
         private ParentalConfigData _parentalConfig;
         private StarLevel _newProfileStarLevel = StarLevel.OneStar;
+        private string _editingProfileId;
+        private string _pendingDeleteProfileId;
 
         private void Start()
         {
@@ -56,6 +66,7 @@ namespace HablaConmigo.UI
 
             if (profileCardTemplate != null) profileCardTemplate.gameObject.SetActive(false);
             if (createModalRoot != null) createModalRoot.SetActive(false);
+            if (deleteModalRoot != null) deleteModalRoot.SetActive(false);
 
             BindButtons();
 
@@ -83,6 +94,8 @@ namespace HablaConmigo.UI
             if (newStar3Button != null) newStar3Button.onClick.AddListener(() => SetNewProfileStarLevel(StarLevel.ThreeStars));
             if (createConfirmButton != null) createConfirmButton.onClick.AddListener(HandleCreateProfile);
             if (createCancelButton != null) createCancelButton.onClick.AddListener(CloseCreateModal);
+            if (deleteConfirmButton != null) deleteConfirmButton.onClick.AddListener(HandleConfirmDeleteProfile);
+            if (deleteCancelButton != null) deleteCancelButton.onClick.AddListener(CloseDeleteModal);
         }
 
         private void ShowGuideModal()
@@ -108,15 +121,73 @@ namespace HablaConmigo.UI
 
         private void OpenCreateModal()
         {
+            _editingProfileId = null;
+            if (createModalTitleText != null) createModalTitleText.text = "Nuevo perfil";
             if (newProfileNameInput != null) newProfileNameInput.text = string.Empty;
             if (createFeedbackText != null) createFeedbackText.text = string.Empty;
             SetNewProfileStarLevel(StarLevel.OneStar);
             if (createModalRoot != null) createModalRoot.SetActive(true);
         }
 
+        private void OpenEditModal(string profileId)
+        {
+            ChildProfileData profile = FindProfile(profileId);
+            if (profile == null) return;
+
+            _editingProfileId = profile.id;
+            if (createModalTitleText != null) createModalTitleText.text = "Editar perfil";
+            if (newProfileNameInput != null) newProfileNameInput.text = profile.displayName;
+            if (createFeedbackText != null) createFeedbackText.text = string.Empty;
+            SetNewProfileStarLevel(profile.starLevel);
+            if (createModalRoot != null) createModalRoot.SetActive(true);
+        }
+
         private void CloseCreateModal()
         {
+            _editingProfileId = null;
             if (createModalRoot != null) createModalRoot.SetActive(false);
+        }
+
+        private void OpenDeleteModal(string profileId)
+        {
+            ChildProfileData profile = FindProfile(profileId);
+            if (profile == null) return;
+
+            _pendingDeleteProfileId = profile.id;
+            if (deleteMessageText != null)
+            {
+                deleteMessageText.text = $"¿Eliminar el perfil '{profile.displayName}'?\nEsta acción no se puede deshacer.";
+            }
+            if (deleteModalRoot != null) deleteModalRoot.SetActive(true);
+        }
+
+        private void CloseDeleteModal()
+        {
+            _pendingDeleteProfileId = null;
+            if (deleteModalRoot != null) deleteModalRoot.SetActive(false);
+        }
+
+        private void HandleRequestEditProfile(string profileId)
+        {
+            if (FindProfile(profileId) == null) return;
+            RequestCaregiverAuthorization(() => OpenEditModal(profileId));
+        }
+
+        private void HandleRequestDeleteProfile(string profileId)
+        {
+            if (FindProfile(profileId) == null) return;
+            RequestCaregiverAuthorization(() => OpenDeleteModal(profileId));
+        }
+
+        private void RequestCaregiverAuthorization(Action onAuthorized)
+        {
+            if (parentalGate == null)
+            {
+                SetStatus("Zona Cuidador no disponible.");
+                return;
+            }
+
+            parentalGate.OpenForAction(onAuthorized);
         }
 
         private void SetNewProfileStarLevel(StarLevel level)
@@ -140,6 +211,26 @@ namespace HablaConmigo.UI
                 trimmedName = trimmedName.Substring(0, MaxProfileNameLength).Trim();
             }
 
+            if (!string.IsNullOrEmpty(_editingProfileId))
+            {
+                ChildProfileData existing = FindProfile(_editingProfileId);
+                if (existing != null)
+                {
+                    existing.displayName = trimmedName;
+                    existing.starLevel = _newProfileStarLevel;
+                    _storage.SaveProfiles(_profilesStore);
+                    if (AppBootstrap.Instance != null && AppBootstrap.Instance.ActiveProfile != null && AppBootstrap.Instance.ActiveProfile.id == existing.id)
+                    {
+                        AppBootstrap.Instance.SetActiveProfile(existing);
+                    }
+
+                    CloseCreateModal();
+                    RefreshProfileList();
+                    SetStatus($"Perfil '{existing.displayName}' actualizado.");
+                    return;
+                }
+            }
+
             var profile = new ChildProfileData
             {
                 id = Guid.NewGuid().ToString("N"),
@@ -156,6 +247,35 @@ namespace HablaConmigo.UI
             CloseCreateModal();
             RefreshProfileList();
             SetStatus($"Perfil '{profile.displayName}' creado ({ProfileCardView.FormatStarLabel(profile.starLevel)}).");
+        }
+
+        private void HandleConfirmDeleteProfile()
+        {
+            string deletedId = _pendingDeleteProfileId;
+            ChildProfileData target = FindProfile(deletedId);
+            if (target == null)
+            {
+                CloseDeleteModal();
+                return;
+            }
+
+            string deletedName = target.displayName;
+            _profilesStore.profiles.Remove(target);
+
+            ChildProfileData nextProfile = _profilesStore.profiles.Count > 0 ? _profilesStore.profiles[0] : null;
+            if (_profilesStore.lastSelectedProfileId == deletedId)
+            {
+                _profilesStore.lastSelectedProfileId = nextProfile != null ? nextProfile.id : string.Empty;
+            }
+            if (AppBootstrap.Instance != null && AppBootstrap.Instance.ActiveProfile != null && AppBootstrap.Instance.ActiveProfile.id == deletedId)
+            {
+                AppBootstrap.Instance.SetActiveProfile(nextProfile);
+            }
+
+            _storage.SaveProfiles(_profilesStore);
+            CloseDeleteModal();
+            RefreshProfileList();
+            SetStatus($"Perfil '{deletedName}' eliminado.");
         }
 
         private void HandleSelectProfile(string profileId)
@@ -175,7 +295,7 @@ namespace HablaConmigo.UI
                 return;
             }
 
-            SetStatus($"¡Hola, {profile.displayName}! Nivel {ProfileCardView.FormatStarLabel(profile.starLevel)} listo. (El Hub de juegos se agrega en Sprint 2)");
+            SetStatus($"¡Hola, {profile.displayName}! {ProfileCardView.FormatStarLabel(profile.starLevel)} listo. Agrega la escena 02_KidHub en Build Settings.");
         }
 
         private void HandleChangeStarLevel(string profileId, StarLevel newLevel)
@@ -210,7 +330,7 @@ namespace HablaConmigo.UI
                 ProfileCardView card = Instantiate(profileCardTemplate, profileListContainer);
                 card.gameObject.SetActive(true);
                 bool isSelected = profile.id == _profilesStore.lastSelectedProfileId;
-                card.Bind(profile, isSelected, HandleSelectProfile, HandleChangeStarLevel);
+                card.Bind(profile, isSelected, HandleSelectProfile, HandleChangeStarLevel, HandleRequestEditProfile, HandleRequestDeleteProfile);
                 _spawnedCards.Add(card);
             }
         }

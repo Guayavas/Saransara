@@ -2,8 +2,8 @@ using System;
 using HablaConmigo.Core;
 using HablaConmigo.Data;
 using HablaConmigo.UI;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace HablaConmigo.Caregiver
 {
@@ -14,45 +14,46 @@ namespace HablaConmigo.Caregiver
 
         [Header("First-Time Setup Panel")]
         [SerializeField] private GameObject setupPanel;
-        [SerializeField] private InputField setupPinInput;
-        [SerializeField] private InputField setupPinConfirmInput;
-        [SerializeField] private Text setupQuestion1Label;
-        [SerializeField] private InputField setupAnswer1Input;
-        [SerializeField] private Text setupQuestion2Label;
-        [SerializeField] private InputField setupAnswer2Input;
-        [SerializeField] private Text setupFeedbackText;
+        [SerializeField] private TMP_InputField setupPinInput;
+        [SerializeField] private TMP_InputField setupPinConfirmInput;
+        [SerializeField] private TextMeshProUGUI setupQuestion1Label;
+        [SerializeField] private TMP_InputField setupAnswer1Input;
+        [SerializeField] private TextMeshProUGUI setupQuestion2Label;
+        [SerializeField] private TMP_InputField setupAnswer2Input;
+        [SerializeField] private TextMeshProUGUI setupFeedbackText;
         [SerializeField] private CooldownButton setupSaveButton;
         [SerializeField] private CooldownButton setupCancelButton;
 
         [Header("Unlock Panel")]
         [SerializeField] private GameObject unlockPanel;
-        [SerializeField] private InputField unlockPinInput;
-        [SerializeField] private Text unlockFeedbackText;
+        [SerializeField] private TMP_InputField unlockPinInput;
+        [SerializeField] private TextMeshProUGUI unlockFeedbackText;
         [SerializeField] private CooldownButton unlockSubmitButton;
         [SerializeField] private CooldownButton forgotPinButton;
         [SerializeField] private CooldownButton unlockCancelButton;
 
         [Header("Offline Recovery Panel")]
         [SerializeField] private GameObject recoveryPanel;
-        [SerializeField] private Text recoveryQuestion1Label;
-        [SerializeField] private InputField recoveryAnswer1Input;
-        [SerializeField] private Text recoveryQuestion2Label;
-        [SerializeField] private InputField recoveryAnswer2Input;
-        [SerializeField] private InputField recoveryNewPinInput;
-        [SerializeField] private InputField recoveryConfirmPinInput;
-        [SerializeField] private Text recoveryFeedbackText;
+        [SerializeField] private TextMeshProUGUI recoveryQuestion1Label;
+        [SerializeField] private TMP_InputField recoveryAnswer1Input;
+        [SerializeField] private TextMeshProUGUI recoveryQuestion2Label;
+        [SerializeField] private TMP_InputField recoveryAnswer2Input;
+        [SerializeField] private TMP_InputField recoveryNewPinInput;
+        [SerializeField] private TMP_InputField recoveryConfirmPinInput;
+        [SerializeField] private TextMeshProUGUI recoveryFeedbackText;
         [SerializeField] private CooldownButton recoveryConfirmButton;
         [SerializeField] private CooldownButton recoveryBackButton;
 
         [Header("Unlocked Panel (Sprint 1 Placeholder)")]
         [SerializeField] private GameObject unlockedPanel;
-        [SerializeField] private Text unlockedInfoText;
+        [SerializeField] private TextMeshProUGUI unlockedInfoText;
         [SerializeField] private CooldownButton reopenGuideButton;
         [SerializeField] private CooldownButton unlockedCloseButton;
 
         private LocalStorageService _storage;
         private ParentalConfigData _config;
         private Action _onRequestShowGuide;
+        private Action _pendingAuthorizedAction;
         private bool _listenersBound;
 
         public void Initialize(LocalStorageService storage, Action onRequestShowGuide)
@@ -65,12 +66,18 @@ namespace HablaConmigo.Caregiver
 
         public void Open()
         {
+            OpenForAction(null);
+        }
+
+        public void OpenForAction(Action onAuthorized)
+        {
             if (_storage == null)
             {
                 _storage = new LocalStorageService();
             }
 
             BindListenersOnce();
+            _pendingAuthorizedAction = onAuthorized;
             _config = _storage.LoadParentalConfig();
             ClearAllInputsAndFeedback();
 
@@ -85,6 +92,7 @@ namespace HablaConmigo.Caregiver
 
         public void Close()
         {
+            _pendingAuthorizedAction = null;
             ClearAllInputsAndFeedback();
             SetAllPanelsInactive();
             if (overlayRoot != null) overlayRoot.SetActive(false);
@@ -217,6 +225,14 @@ namespace HablaConmigo.Caregiver
 
         private void OnUnlocked()
         {
+            if (_pendingAuthorizedAction != null)
+            {
+                Action callback = _pendingAuthorizedAction;
+                Close();
+                callback.Invoke();
+                return;
+            }
+
             if (SceneRouter.CanLoad(SceneNames.CaregiverPanel))
             {
                 Close();
@@ -265,7 +281,7 @@ namespace HablaConmigo.Caregiver
             SetText(recoveryFeedbackText, string.Empty);
         }
 
-        private static void ClearInput(InputField field)
+        private static void ClearInput(TMP_InputField field)
         {
             if (field != null) field.text = string.Empty;
         }
@@ -278,7 +294,7 @@ namespace HablaConmigo.Caregiver
                 && !string.IsNullOrEmpty(cfg.salt);
         }
 
-        private static void SetText(Text label, string value)
+        private static void SetText(TextMeshProUGUI label, string value)
         {
             if (label != null) label.text = value;
         }

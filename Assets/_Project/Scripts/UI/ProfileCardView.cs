@@ -1,6 +1,7 @@
 using System;
 using HablaConmigo.Core;
 using HablaConmigo.Data;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,24 +17,30 @@ namespace HablaConmigo.UI
         private static readonly Color SelectedButtonColor = new Color(0.361f, 0.769f, 0.537f, 1f); // #5CC489
 
         [SerializeField] private Image cardBackground;
-        [SerializeField] private Text nameText;
-        [SerializeField] private Text starSummaryText;
+        [SerializeField] private TextMeshProUGUI nameText;
+        [SerializeField] private StarIndicatorView starIndicator;
+        [SerializeField] private TextMeshProUGUI starSummaryText;
         [SerializeField] private CooldownButton selectButton;
-        [SerializeField] private Text selectButtonLabel;
+        [SerializeField] private TextMeshProUGUI selectButtonLabel;
         [SerializeField] private CooldownButton star1Button;
         [SerializeField] private CooldownButton star2Button;
         [SerializeField] private CooldownButton star3Button;
+        [SerializeField] private CooldownButton editButton;
+        [SerializeField] private CooldownButton deleteButton;
 
         public void Bind(
             ChildProfileData profile,
             bool isSelected,
             Action<string> onSelect,
-            Action<string, StarLevel> onChangeStar)
+            Action<string, StarLevel> onChangeStar,
+            Action<string> onEdit = null,
+            Action<string> onDelete = null)
         {
             string profileId = profile.id;
 
             if (cardBackground != null) cardBackground.color = isSelected ? CardSelectedColor : CardDefaultColor;
             if (nameText != null) nameText.text = profile.displayName;
+            if (starIndicator != null) starIndicator.SetLevel(profile.starLevel);
             if (starSummaryText != null) starSummaryText.text = FormatStarLabel(profile.starLevel);
 
             SetButtonColor(selectButton, isSelected ? SelectedButtonColor : PlayButtonColor);
@@ -47,14 +54,24 @@ namespace HablaConmigo.UI
             Rebind(star1Button, () => onChangeStar?.Invoke(profileId, StarLevel.OneStar));
             Rebind(star2Button, () => onChangeStar?.Invoke(profileId, StarLevel.TwoStars));
             Rebind(star3Button, () => onChangeStar?.Invoke(profileId, StarLevel.ThreeStars));
+            Rebind(editButton, () => onEdit?.Invoke(profileId));
+            Rebind(deleteButton, () => onDelete?.Invoke(profileId));
         }
 
         public static string FormatStarLabel(StarLevel level) => level switch
         {
-            StarLevel.OneStar => "★ Exploro",
-            StarLevel.TwoStars => "★★ Construyo",
-            StarLevel.ThreeStars => "★★★ Aventurero",
-            _ => "★ Exploro"
+            StarLevel.OneStar => "Nivel 1 - Exploro",
+            StarLevel.TwoStars => "Nivel 2 - Construyo",
+            StarLevel.ThreeStars => "Nivel 3 - Aventurero",
+            _ => "Nivel 1 - Exploro"
+        };
+
+        public static string FormatLevelName(StarLevel level) => level switch
+        {
+            StarLevel.OneStar => "Exploro",
+            StarLevel.TwoStars => "Construyo",
+            StarLevel.ThreeStars => "Aventurero",
+            _ => "Exploro"
         };
 
         private static void SetButtonColor(Button button, Color color)

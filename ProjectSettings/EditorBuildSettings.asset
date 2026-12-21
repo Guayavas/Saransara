@@ -11,4 +11,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/01_ProfileSelect.unity
     guid: 06a110b666461414084be7b20de6b7c6
+  - enabled: 1
+    path: Assets/_Project/Scenes/02_KidHub.unity
+    guid: 176b046bd8909434784918b5d8ca9b4c
   m_configObjects: {}

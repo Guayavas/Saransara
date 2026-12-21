@@ -5,6 +5,7 @@ using HablaConmigo.Caregiver;
 using HablaConmigo.Core;
 using HablaConmigo.Data;
 using HablaConmigo.UI;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,28 +16,30 @@ namespace HablaConmigo.Editor
 {
     public static class Sprint1SceneSetup
     {
-        private const string ScenesDir = "Assets/_Project/Scenes";
-        private const string ConfigDir = "Assets/_Project/Data/Config";
-        private const string BootScenePath = ScenesDir + "/00_Boot.unity";
-        private const string ProfileSelectScenePath = ScenesDir + "/01_ProfileSelect.unity";
-        private const string SensoryAssetPath = ConfigDir + "/SensoryPresets.asset";
-        private const string QualityAssetPath = ConfigDir + "/QualityProfiles.asset";
+        internal const string ScenesDir = "Assets/_Project/Scenes";
+        internal const string ConfigDir = "Assets/_Project/Data/Config";
+        internal const string BootScenePath = ScenesDir + "/00_Boot.unity";
+        internal const string ProfileSelectScenePath = ScenesDir + "/01_ProfileSelect.unity";
+        internal const string SensoryAssetPath = ConfigDir + "/SensoryPresets.asset";
+        internal const string QualityAssetPath = ConfigDir + "/QualityProfiles.asset";
+
+        private const string FallbackTmpFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
         // Warm palette (GuiaInicial.md Section 4 — no pure #FFFFFF).
-        private static readonly Color BgCream = Hex("#F7F4EC");
-        private static readonly Color CardSurface = Hex("#EFEADF");
-        private static readonly Color InputSurface = Hex("#FBF9F4");
-        private static readonly Color SkyPastel = Hex("#CFE9F7");
-        private static readonly Color CalmBlue = Hex("#4A90E2");
-        private static readonly Color SuccessGreen = Hex("#5CC489");
-        private static readonly Color RewardAmber = Hex("#F6B84C");
-        private static readonly Color SoftCoral = Hex("#F28C7D");
-        private static readonly Color TextMain = Hex("#2C3A47");
-        private static readonly Color TextMuted = Hex("#5C6B78");
-        private static readonly Color TextLight = Hex("#F7F4EC");
-        private static readonly Color BackdropDim = new Color(0.173f, 0.227f, 0.278f, 0.58f);
+        internal static readonly Color BgCream = Hex("#F7F4EC");
+        internal static readonly Color CardSurface = Hex("#EFEADF");
+        internal static readonly Color InputSurface = Hex("#FBF9F4");
+        internal static readonly Color SkyPastel = Hex("#CFE9F7");
+        internal static readonly Color CalmBlue = Hex("#4A90E2");
+        internal static readonly Color SuccessGreen = Hex("#5CC489");
+        internal static readonly Color RewardAmber = Hex("#F6B84C");
+        internal static readonly Color SoftCoral = Hex("#F28C7D");
+        internal static readonly Color TextMain = Hex("#2C3A47");
+        internal static readonly Color TextMuted = Hex("#5C6B78");
+        internal static readonly Color TextLight = Hex("#F7F4EC");
+        internal static readonly Color BackdropDim = new Color(0.173f, 0.227f, 0.278f, 0.58f);
 
-        private static Font _cachedFont;
+        private static TMP_FontAsset _cachedTmpFont;
 
         [MenuItem("HablaConmigo/Sprint 1/Crear y Configurar Escenas")]
         public static void CreateAndConfigureScenes()
@@ -51,9 +54,10 @@ namespace HablaConmigo.Editor
 
             SensoryPresetsSO sensory = GetOrCreateAsset<SensoryPresetsSO>(SensoryAssetPath);
             QualityProfilesSO quality = GetOrCreateAsset<QualityProfilesSO>(QualityAssetPath);
+            Sprint2ArtGenerator.EnsureStarSprites(out Sprite filledStar, out Sprite emptyStar);
 
             BuildBootScene(quality, sensory);
-            BuildProfileSelectScene();
+            BuildProfileSelectScene(filledStar, emptyStar);
             UpdateBuildSettings();
 
             AssetDatabase.SaveAssets();
@@ -64,8 +68,8 @@ namespace HablaConmigo.Editor
 
             EditorUtility.DisplayDialog(
                 "Habla Conmigo — Sprint 1",
-                "Escenas 00_Boot y 01_ProfileSelect creadas, conectadas y agregadas a Build Settings.\n\n" +
-                "Presiona Play desde 00_Boot para probar el flujo completo.",
+                "Escenas 00_Boot y 01_ProfileSelect creadas con TextMeshPro y estrellas en sprite.\n\n" +
+                "Presiona Play desde 00_Boot para probar el flujo.",
                 "Listo");
         }
 
@@ -95,13 +99,16 @@ namespace HablaConmigo.Editor
                     displayName = "Sofía",
                     starLevel = StarLevel.TwoStars,
                     sensoryMode = SensoryMode.Equilibrado,
+                    selectedCharacterId = "nina",
                     createdAtUtc = DateTime.UtcNow.ToString("o")
                 });
                 profiles.lastSelectedProfileId = "p1";
                 storage.SaveProfiles(profiles);
 
                 var loadedProfiles = storage.LoadProfiles();
-                Assert(loadedProfiles.profiles.Count == 1 && loadedProfiles.profiles[0].displayName == "Sofía",
+                Assert(loadedProfiles.profiles.Count == 1
+                    && loadedProfiles.profiles[0].displayName == "Sofía"
+                    && loadedProfiles.profiles[0].selectedCharacterId == "nina",
                     "Round-trip de profiles.json falló.");
 
                 var config = storage.LoadParentalConfig();
@@ -115,7 +122,6 @@ namespace HablaConmigo.Editor
                 Assert(loadedConfig.hasSeenCaregiverGuide && loadedConfig.hasPinConfigured && loadedConfig.pinHash == pinHash,
                     "Round-trip de parental_config.json falló.");
 
-                // Regression check: re-saving guide flag via reload must preserve configured PIN.
                 var reloadedForGuide = storage.LoadParentalConfig();
                 reloadedForGuide.hasSeenCaregiverGuide = true;
                 storage.SaveParentalConfig(reloadedForGuide);
@@ -134,7 +140,7 @@ namespace HablaConmigo.Editor
             Debug.Log("[HablaConmigo] Auto-verificación Sprint 1 OK.");
         }
 
-        private static void BuildBootScene(QualityProfilesSO quality, SensoryPresetsSO sensory)
+        internal static void BuildBootScene(QualityProfilesSO quality, SensoryPresetsSO sensory)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreateCamera();
@@ -151,16 +157,16 @@ namespace HablaConmigo.Editor
             var bg = CreatePanel("Background", canvas.transform, BgCream);
             Stretch(bg.GetComponent<RectTransform>());
 
-            var title = CreateText("Title", bg.transform, "Habla Conmigo", 72, FontStyle.Bold, TextMain, TextAnchor.MiddleCenter);
+            var title = CreateTmpText("Title", bg.transform, "Habla Conmigo", 72f, FontStyles.Bold, TextMain, TextAlignmentOptions.Center);
             SetRect(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 36f), new Vector2(900f, 110f));
 
-            var sub = CreateText("LoadingText", bg.transform, "Cargando...", 34, FontStyle.Normal, TextMuted, TextAnchor.MiddleCenter);
+            var sub = CreateTmpText("LoadingText", bg.transform, "Cargando...", 34f, FontStyles.Normal, TextMuted, TextAlignmentOptions.Center);
             SetRect(sub.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -44f), new Vector2(600f, 60f));
 
             EditorSceneManager.SaveScene(scene, BootScenePath);
         }
 
-        private static void BuildProfileSelectScene()
+        internal static void BuildProfileSelectScene(Sprite filledStar, Sprite emptyStar)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreateCamera();
@@ -179,14 +185,14 @@ namespace HablaConmigo.Editor
             topBarRect.anchoredPosition = Vector2.zero;
             topBarRect.sizeDelta = new Vector2(0f, 124f);
 
-            var titleText = CreateText("HeaderTitle", topBar.transform, "Habla Conmigo — ¿Quién va a jugar hoy?", 42, FontStyle.Bold, TextMain, TextAnchor.MiddleLeft);
+            var titleText = CreateTmpText("HeaderTitle", topBar.transform, "Habla Conmigo - ¿Quién va a jugar hoy?", 42f, FontStyles.Bold, TextMain, TextAlignmentOptions.MidlineLeft);
             var titleRect = titleText.rectTransform;
             titleRect.anchorMin = new Vector2(0f, 0f);
             titleRect.anchorMax = new Vector2(0.76f, 1f);
             titleRect.offsetMin = new Vector2(48f, 0f);
             titleRect.offsetMax = new Vector2(0f, 0f);
 
-            var caregiverBtn = CreateCooldownButton("CaregiverZoneButton", topBar.transform, "Zona Cuidador", TextMuted, TextLight, 24);
+            var caregiverBtn = CreateCooldownButton("CaregiverZoneButton", topBar.transform, "Zona Cuidador", TextMuted, TextLight, 24f);
             var cgRect = caregiverBtn.GetComponent<RectTransform>();
             cgRect.anchorMin = new Vector2(1f, 0.5f);
             cgRect.anchorMax = new Vector2(1f, 0.5f);
@@ -195,7 +201,7 @@ namespace HablaConmigo.Editor
             cgRect.sizeDelta = new Vector2(260f, 68f);
 
             // Status banner
-            var statusBanner = CreateText("StatusBannerText", bg.transform, "Elige tu perfil o crea uno nuevo.", 30, FontStyle.Normal, TextMuted, TextAnchor.MiddleCenter);
+            var statusBanner = CreateTmpText("StatusBannerText", bg.transform, "Elige tu perfil o crea uno nuevo.", 30f, FontStyles.Normal, TextMuted, TextAlignmentOptions.Center);
             var sbRect = statusBanner.rectTransform;
             sbRect.anchorMin = new Vector2(0f, 1f);
             sbRect.anchorMax = new Vector2(1f, 1f);
@@ -227,7 +233,7 @@ namespace HablaConmigo.Editor
             contentRt.anchorMax = new Vector2(0f, 0.5f);
             contentRt.pivot = new Vector2(0f, 0.5f);
             contentRt.anchoredPosition = Vector2.zero;
-            contentRt.sizeDelta = new Vector2(0f, 520f);
+            contentRt.sizeDelta = new Vector2(0f, 556f);
             var hlg = contentGo.GetComponent<HorizontalLayoutGroup>();
             hlg.spacing = 32f;
             hlg.padding = new RectOffset(28, 28, 16, 16);
@@ -241,16 +247,13 @@ namespace HablaConmigo.Editor
             csf.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
             scrollRectComp.content = contentRt;
 
-            // Profile card template (inside Content, initially disabled)
-            var cardTemplate = BuildProfileCardTemplate(contentGo.transform);
+            var cardTemplate = BuildProfileCardTemplate(contentGo.transform, filledStar, emptyStar);
             cardTemplate.gameObject.SetActive(false);
 
-            // Empty state label
-            var emptyText = CreateText("EmptyStateText", scrollGo.transform, "Crea el primer perfil para empezar a jugar.", 38, FontStyle.Bold, TextMuted, TextAnchor.MiddleCenter);
+            var emptyText = CreateTmpText("EmptyStateText", scrollGo.transform, "Crea el primer perfil para empezar a jugar.", 38f, FontStyles.Bold, TextMuted, TextAlignmentOptions.Center);
             Stretch(emptyText.rectTransform);
 
-            // Bottom action bar
-            var createBtn = CreateCooldownButton("OpenCreateProfileButton", bg.transform, "+ Crear Perfil", SuccessGreen, TextLight, 34);
+            var createBtn = CreateCooldownButton("OpenCreateProfileButton", bg.transform, "+ Crear Perfil", SuccessGreen, TextLight, 34f);
             var createBtnRt = createBtn.GetComponent<RectTransform>();
             createBtnRt.anchorMin = new Vector2(0.5f, 0f);
             createBtnRt.anchorMax = new Vector2(0.5f, 0f);
@@ -258,18 +261,32 @@ namespace HablaConmigo.Editor
             createBtnRt.anchoredPosition = new Vector2(0f, 44f);
             createBtnRt.sizeDelta = new Vector2(440f, 96f);
 
-            // Create Profile Modal
-            var createModal = BuildCreateProfileModal(canvas.transform, out var newNameInput, out var newStar1, out var newStar2, out var newStar3, out var createFeedback, out var createConfirm, out var createCancel);
+            var createModal = BuildCreateProfileModal(
+                canvas.transform,
+                filledStar,
+                emptyStar,
+                out var createModalTitle,
+                out var newNameInput,
+                out var newStar1,
+                out var newStar2,
+                out var newStar3,
+                out var createFeedback,
+                out var createConfirm,
+                out var createCancel);
             createModal.SetActive(false);
 
-            // First-Time Caregiver Guide Modal
+            var deleteModal = BuildDeleteProfileModal(
+                canvas.transform,
+                out var deleteMessage,
+                out var deleteConfirm,
+                out var deleteCancel);
+            deleteModal.SetActive(false);
+
             var guideModal = BuildCaregiverGuideModal(canvas.transform, out var guideConfirmBtn);
             guideModal.SetActive(false);
 
-            // Parental Gate Overlay
             var gateController = BuildParentalGateOverlay(canvas.transform);
 
-            // Controller object
             var controllerGo = new GameObject("ProfileSelectController");
             var controller = controllerGo.AddComponent<ProfileSelectController>();
             var so = new SerializedObject(controller);
@@ -282,6 +299,7 @@ namespace HablaConmigo.Editor
             SetObj(so, "openCreateProfileButton", createBtn);
             SetObj(so, "caregiverZoneButton", caregiverBtn);
             SetObj(so, "createModalRoot", createModal);
+            SetObj(so, "createModalTitleText", createModalTitle);
             SetObj(so, "newProfileNameInput", newNameInput);
             SetObj(so, "newStar1Button", newStar1);
             SetObj(so, "newStar2Button", newStar2);
@@ -289,63 +307,112 @@ namespace HablaConmigo.Editor
             SetObj(so, "createFeedbackText", createFeedback);
             SetObj(so, "createConfirmButton", createConfirm);
             SetObj(so, "createCancelButton", createCancel);
+            SetObj(so, "deleteModalRoot", deleteModal);
+            SetObj(so, "deleteMessageText", deleteMessage);
+            SetObj(so, "deleteConfirmButton", deleteConfirm);
+            SetObj(so, "deleteCancelButton", deleteCancel);
             SetObj(so, "parentalGate", gateController);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ProfileSelectScenePath);
         }
 
-        private static ProfileCardView BuildProfileCardTemplate(Transform parent)
+        private static ProfileCardView BuildProfileCardTemplate(Transform parent, Sprite filledStar, Sprite emptyStar)
         {
             var cardGo = CreatePanel("ProfileCardTemplate", parent, CardSurface);
             var cardRt = cardGo.GetComponent<RectTransform>();
-            cardRt.sizeDelta = new Vector2(420f, 470f);
+            cardRt.sizeDelta = new Vector2(420f, 524f);
             var cardBg = cardGo.GetComponent<Image>();
 
-            var nameText = CreateText("NameText", cardGo.transform, "Nombre", 44, FontStyle.Bold, TextMain, TextAnchor.MiddleCenter);
-            SetRect(nameText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(372f, 80f));
+            var nameText = CreateTmpText("NameText", cardGo.transform, "Nombre", 42f, FontStyles.Bold, TextMain, TextAlignmentOptions.Center);
+            SetRect(nameText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(372f, 68f));
 
-            var summaryText = CreateText("StarSummaryText", cardGo.transform, "★ Exploro", 28, FontStyle.Normal, TextMuted, TextAnchor.MiddleCenter);
-            SetRect(summaryText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -138f), new Vector2(372f, 48f));
+            var starIndicator = CreateStarIndicator("StarIndicator", cardGo.transform, filledStar, emptyStar, 1, 36f, 8f, false);
+            SetRect(starIndicator.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -118f), new Vector2(160f, 44f));
 
-            var starRowLabel = CreateText("StarRowLabel", cardGo.transform, "Nivel comunicativo:", 22, FontStyle.Normal, TextMuted, TextAnchor.MiddleCenter);
-            SetRect(starRowLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -196f), new Vector2(372f, 36f));
+            var summaryText = CreateTmpText("StarSummaryText", cardGo.transform, "Nivel 1 - Exploro", 26f, FontStyles.Normal, TextMuted, TextAlignmentOptions.Center);
+            SetRect(summaryText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -162f), new Vector2(372f, 40f));
 
-            var s1 = CreateCooldownButton("Star1Button", cardGo.transform, "★", RewardAmber, TextMain, 28);
-            SetRect(s1.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-120f, -264f), new Vector2(104f, 76f));
+            var starRowLabel = CreateTmpText("StarRowLabel", cardGo.transform, "Nivel comunicativo:", 21f, FontStyles.Normal, TextMuted, TextAlignmentOptions.Center);
+            SetRect(starRowLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -208f), new Vector2(372f, 32f));
 
-            var s2 = CreateCooldownButton("Star2Button", cardGo.transform, "★★", CardSurface, TextMain, 28);
-            SetRect(s2.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -264f), new Vector2(104f, 76f));
+            var s1 = CreateStarLevelButton("Star1Button", cardGo.transform, filledStar, emptyStar, 1, RewardAmber, new Vector2(108f, 74f), null);
+            SetRect(s1.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-120f, -268f), new Vector2(108f, 74f));
 
-            var s3 = CreateCooldownButton("Star3Button", cardGo.transform, "★★★", CardSurface, TextMain, 26);
-            SetRect(s3.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(120f, -264f), new Vector2(104f, 76f));
+            var s2 = CreateStarLevelButton("Star2Button", cardGo.transform, filledStar, emptyStar, 2, CardSurface, new Vector2(108f, 74f), null);
+            SetRect(s2.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -268f), new Vector2(108f, 74f));
 
-            var playBtn = CreateCooldownButton("SelectButton", cardGo.transform, "Jugar", CalmBlue, TextLight, 34);
-            SetRect(playBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 78f), new Vector2(340f, 92f));
-            var playLabel = playBtn.GetComponentInChildren<Text>();
+            var s3 = CreateStarLevelButton("Star3Button", cardGo.transform, filledStar, emptyStar, 3, CardSurface, new Vector2(108f, 74f), null);
+            SetRect(s3.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(120f, -268f), new Vector2(108f, 74f));
+
+            var playBtn = CreateCooldownButton("SelectButton", cardGo.transform, "Jugar", CalmBlue, TextLight, 32f);
+            SetRect(playBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 122f), new Vector2(340f, 76f));
+            var playLabel = playBtn.GetComponentInChildren<TextMeshProUGUI>();
+
+            var editBtn = CreateCooldownButton("EditButton", cardGo.transform, "Editar", TextMuted, TextLight, 22f);
+            SetRect(editBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-89f, 44f), new Vector2(162f, 52f));
+
+            var deleteBtn = CreateCooldownButton("DeleteButton", cardGo.transform, "Eliminar", SoftCoral, TextLight, 22f);
+            SetRect(deleteBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(89f, 44f), new Vector2(162f, 52f));
 
             var view = cardGo.AddComponent<ProfileCardView>();
             var so = new SerializedObject(view);
             SetObj(so, "cardBackground", cardBg);
             SetObj(so, "nameText", nameText);
+            SetObj(so, "starIndicator", starIndicator);
             SetObj(so, "starSummaryText", summaryText);
             SetObj(so, "selectButton", playBtn);
             SetObj(so, "selectButtonLabel", playLabel);
             SetObj(so, "star1Button", s1);
             SetObj(so, "star2Button", s2);
             SetObj(so, "star3Button", s3);
+            SetObj(so, "editButton", editBtn);
+            SetObj(so, "deleteButton", deleteBtn);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return view;
         }
 
+        private static CooldownButton CreateStarLevelButton(
+            string name,
+            Transform parent,
+            Sprite filledStar,
+            Sprite emptyStar,
+            int starCount,
+            Color bgColor,
+            Vector2 size,
+            string labelText)
+        {
+            var go = CreatePanel(name, parent, bgColor);
+            var rt = go.GetComponent<RectTransform>();
+            rt.sizeDelta = size;
+            var btn = go.AddComponent<CooldownButton>();
+            btn.targetGraphic = go.GetComponent<Image>();
+
+            float starSize = string.IsNullOrEmpty(labelText) ? 28f : 26f;
+            float yOffset = string.IsNullOrEmpty(labelText) ? 0f : 14f;
+            var stars = CreateStarIndicator("Stars", go.transform, filledStar, emptyStar, starCount, starSize, 4f, true, TextMain, TextMuted);
+            SetRect(stars.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, yOffset), new Vector2(size.x - 12f, starSize + 4f));
+
+            if (!string.IsNullOrEmpty(labelText))
+            {
+                var lbl = CreateTmpText("Label", go.transform, labelText, 21f, FontStyles.Bold, TextMain, TextAlignmentOptions.Center);
+                SetRect(lbl.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -18f), new Vector2(size.x - 12f, 30f));
+            }
+
+            return btn;
+        }
+
         private static GameObject BuildCreateProfileModal(
             Transform parent,
-            out InputField nameInput,
+            Sprite filledStar,
+            Sprite emptyStar,
+            out TextMeshProUGUI titleLabel,
+            out TMP_InputField nameInput,
             out CooldownButton star1,
             out CooldownButton star2,
             out CooldownButton star3,
-            out Text feedback,
+            out TextMeshProUGUI feedback,
             out CooldownButton confirmBtn,
             out CooldownButton cancelBtn)
         {
@@ -353,7 +420,7 @@ namespace HablaConmigo.Editor
             Stretch(root.GetComponent<RectTransform>());
 
             var card = CreatePanel("Card", root.transform, BgCream);
-            SetRect(card.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920f, 600f));
+            SetRect(card.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920f, 610f));
 
             var header = CreatePanel("Header", card.transform, SkyPastel);
             var hRt = header.GetComponent<RectTransform>();
@@ -363,35 +430,65 @@ namespace HablaConmigo.Editor
             hRt.anchoredPosition = Vector2.zero;
             hRt.sizeDelta = new Vector2(0f, 96f);
 
-            var title = CreateText("Title", header.transform, "Nuevo perfil", 38, FontStyle.Bold, TextMain, TextAnchor.MiddleCenter);
-            Stretch(title.rectTransform);
+            titleLabel = CreateTmpText("Title", header.transform, "Nuevo perfil", 38f, FontStyles.Bold, TextMain, TextAlignmentOptions.Center);
+            Stretch(titleLabel.rectTransform);
 
-            var nameLabel = CreateText("NameLabel", card.transform, "Nombre del niño o niña:", 28, FontStyle.Normal, TextMain, TextAnchor.MiddleLeft);
+            var nameLabel = CreateTmpText("NameLabel", card.transform, "Nombre del niño o niña:", 28f, FontStyles.Normal, TextMain, TextAlignmentOptions.MidlineLeft);
             SetRect(nameLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -148f), new Vector2(760f, 44f));
 
-            nameInput = CreateInputField("NewProfileNameInput", card.transform, "Ej. Sofía", InputField.ContentType.Standard, 24);
+            nameInput = CreateTmpInputField("NewProfileNameInput", card.transform, "Ej. Sofía", TMP_InputField.ContentType.Standard, 24);
             SetRect(nameInput.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -216f), new Vector2(760f, 76f));
 
-            var starsLabel = CreateText("StarsLabel", card.transform, "Nivel inicial por estrellas:", 28, FontStyle.Normal, TextMain, TextAnchor.MiddleLeft);
+            var starsLabel = CreateTmpText("StarsLabel", card.transform, "Nivel inicial por estrellas:", 28f, FontStyles.Normal, TextMain, TextAlignmentOptions.MidlineLeft);
             SetRect(starsLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -296f), new Vector2(760f, 44f));
 
-            star1 = CreateCooldownButton("NewStar1Button", card.transform, "★ Exploro", RewardAmber, TextMain, 24);
-            SetRect(star1.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-260f, -372f), new Vector2(236f, 82f));
+            star1 = CreateStarLevelButton("NewStar1Button", card.transform, filledStar, emptyStar, 1, RewardAmber, new Vector2(236f, 92f), "Exploro");
+            SetRect(star1.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-260f, -376f), new Vector2(236f, 92f));
 
-            star2 = CreateCooldownButton("NewStar2Button", card.transform, "★★ Construyo", CardSurface, TextMain, 24);
-            SetRect(star2.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -372f), new Vector2(236f, 82f));
+            star2 = CreateStarLevelButton("NewStar2Button", card.transform, filledStar, emptyStar, 2, CardSurface, new Vector2(236f, 92f), "Construyo");
+            SetRect(star2.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -376f), new Vector2(236f, 92f));
 
-            star3 = CreateCooldownButton("NewStar3Button", card.transform, "★★★ Aventurero", CardSurface, TextMain, 22);
-            SetRect(star3.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(260f, -372f), new Vector2(236f, 82f));
+            star3 = CreateStarLevelButton("NewStar3Button", card.transform, filledStar, emptyStar, 3, CardSurface, new Vector2(236f, 92f), "Aventurero");
+            SetRect(star3.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(260f, -376f), new Vector2(236f, 92f));
 
-            feedback = CreateText("CreateFeedbackText", card.transform, string.Empty, 24, FontStyle.Normal, SoftCoral, TextAnchor.MiddleCenter);
+            feedback = CreateTmpText("CreateFeedbackText", card.transform, string.Empty, 24f, FontStyles.Normal, SoftCoral, TextAlignmentOptions.Center);
             SetRect(feedback.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 146f), new Vector2(760f, 44f));
 
-            cancelBtn = CreateCooldownButton("CreateCancelButton", card.transform, "Cancelar", SoftCoral, TextLight, 28);
+            cancelBtn = CreateCooldownButton("CreateCancelButton", card.transform, "Cancelar", SoftCoral, TextLight, 28f);
             SetRect(cancelBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-170f, 68f), new Vector2(280f, 82f));
 
-            confirmBtn = CreateCooldownButton("CreateConfirmButton", card.transform, "Guardar", SuccessGreen, TextLight, 28);
+            confirmBtn = CreateCooldownButton("CreateConfirmButton", card.transform, "Guardar", SuccessGreen, TextLight, 28f);
             SetRect(confirmBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(170f, 68f), new Vector2(280f, 82f));
+
+            return root;
+        }
+
+        private static GameObject BuildDeleteProfileModal(
+            Transform parent,
+            out TextMeshProUGUI messageText,
+            out CooldownButton confirmBtn,
+            out CooldownButton cancelBtn)
+        {
+            var root = CreatePanel("DeleteProfileModal", parent, BackdropDim);
+            Stretch(root.GetComponent<RectTransform>());
+
+            var card = CreateModalCard("Card", root.transform, "Eliminar perfil", new Vector2(780f, 390f));
+
+            messageText = CreateTmpText(
+                "DeleteMessageText",
+                card.transform,
+                "¿Eliminar este perfil?\nEsta acción no se puede deshacer.",
+                28f,
+                FontStyles.Normal,
+                TextMain,
+                TextAlignmentOptions.Center);
+            SetRect(messageText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 8f), new Vector2(660f, 120f));
+
+            cancelBtn = CreateCooldownButton("DeleteCancelButton", card.transform, "Cancelar", TextMuted, TextLight, 28f);
+            SetRect(cancelBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-165f, 68f), new Vector2(270f, 78f));
+
+            confirmBtn = CreateCooldownButton("DeleteConfirmButton", card.transform, "Eliminar", SoftCoral, TextLight, 28f);
+            SetRect(confirmBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(165f, 68f), new Vector2(270f, 78f));
 
             return root;
         }
@@ -412,26 +509,26 @@ namespace HablaConmigo.Editor
             hRt.anchoredPosition = Vector2.zero;
             hRt.sizeDelta = new Vector2(0f, 96f);
 
-            var title = CreateText("Title", header.transform, "Guía breve para cuidadores", 40, FontStyle.Bold, TextMain, TextAnchor.MiddleCenter);
+            var title = CreateTmpText("Title", header.transform, "Guía breve para cuidadores", 40f, FontStyles.Bold, TextMain, TextAlignmentOptions.Center);
             Stretch(title.rectTransform);
 
             string bodyContent =
-                "• Acompaña la sesión cuando sea posible: nombra, señala y celebra cada intento con calma.\n\n" +
-                "• Adapta el nivel con estrellas (★, ★★, ★★★) según la comunicación actual, no por edad.\n\n" +
-                "• Sin prisas ni castigos: aquí no hay zumbidos ni pantallas de error agresivas.\n\n" +
-                "• Privacidad 100% local: no hay cuentas ni nube; los datos viven únicamente en este dispositivo.";
+                "- Acompaña la sesión cuando sea posible: nombra, señala y celebra cada intento con calma.\n\n" +
+                "- Adapta el nivel con estrellas (1, 2 o 3 estrellas) según la comunicación actual, no por edad.\n\n" +
+                "- Sin prisas ni castigos: aquí no hay zumbidos ni pantallas de error agresivas.\n\n" +
+                "- Privacidad 100% local: no hay cuentas ni nube; los datos viven únicamente en este dispositivo.";
 
-            var body = CreateText("GuideBodyText", card.transform, bodyContent, 26, FontStyle.Normal, TextMain, TextAnchor.UpperLeft);
+            var body = CreateTmpText("GuideBodyText", card.transform, bodyContent, 26f, FontStyles.Normal, TextMain, TextAlignmentOptions.TopLeft);
             var bRt = body.rectTransform;
             bRt.anchorMin = new Vector2(0f, 0f);
             bRt.anchorMax = new Vector2(1f, 1f);
             bRt.offsetMin = new Vector2(68f, 308f);
             bRt.offsetMax = new Vector2(-68f, -118f);
-            body.lineSpacing = 1.2f;
-            body.verticalOverflow = VerticalWrapMode.Truncate;
-            body.resizeTextForBestFit = true;
-            body.resizeTextMinSize = 18;
-            body.resizeTextMaxSize = 26;
+            body.lineSpacing = 12f;
+            body.overflowMode = TextOverflowModes.Truncate;
+            body.enableAutoSizing = true;
+            body.fontSizeMin = 18f;
+            body.fontSizeMax = 26f;
 
             var noticeBox = CreatePanel("GuideNoticeBox", card.transform, CardSurface);
             var nbRt = noticeBox.GetComponent<RectTransform>();
@@ -441,23 +538,23 @@ namespace HablaConmigo.Editor
             nbRt.offsetMin = new Vector2(68f, 152f);
             nbRt.offsetMax = new Vector2(-68f, 288f);
 
-            var noticeText = CreateText(
+            var noticeText = CreateTmpText(
                 "GuideNoticeText",
                 noticeBox.transform,
                 "Aviso importante: Habla Conmigo es un complemento educativo de acompañamiento y NO reemplaza la evaluación ni la terapia profesional de lenguaje.",
-                25,
-                FontStyle.Bold,
+                25f,
+                FontStyles.Bold,
                 TextMain,
-                TextAnchor.MiddleLeft);
+                TextAlignmentOptions.MidlineLeft);
             var ntRt = noticeText.rectTransform;
             ntRt.anchorMin = Vector2.zero;
             ntRt.anchorMax = Vector2.one;
             ntRt.offsetMin = new Vector2(28f, 14f);
             ntRt.offsetMax = new Vector2(-28f, -14f);
-            noticeText.verticalOverflow = VerticalWrapMode.Truncate;
-            noticeText.resizeTextForBestFit = true;
-            noticeText.resizeTextMinSize = 18;
-            noticeText.resizeTextMaxSize = 25;
+            noticeText.overflowMode = TextOverflowModes.Truncate;
+            noticeText.enableAutoSizing = true;
+            noticeText.fontSizeMin = 18f;
+            noticeText.fontSizeMax = 25f;
 
             var footer = CreatePanel("Footer", card.transform, CardSurface);
             var fRt = footer.GetComponent<RectTransform>();
@@ -467,7 +564,7 @@ namespace HablaConmigo.Editor
             fRt.anchoredPosition = Vector2.zero;
             fRt.sizeDelta = new Vector2(0f, 132f);
 
-            confirmBtn = CreateCooldownButton("GuideConfirmButton", footer.transform, "Entendido", SuccessGreen, TextLight, 32);
+            confirmBtn = CreateCooldownButton("GuideConfirmButton", footer.transform, "Entendido", SuccessGreen, TextLight, 32f);
             SetRect(confirmBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 66f), new Vector2(360f, 84f));
 
             return root;
@@ -483,111 +580,118 @@ namespace HablaConmigo.Editor
 
             // 1. Setup panel
             var setupPanel = CreateModalCard("SetupPanel", overlay.transform, "Configurar Zona Cuidador (Offline)", new Vector2(1060f, 840f));
-            var setupPinLbl = CreateText("PinLabel", setupPanel.transform, "Crea un PIN de 4 números:", 24, FontStyle.Normal, TextMain, TextAnchor.MiddleLeft);
+            var setupPinLbl = CreateTmpText("PinLabel", setupPanel.transform, "Crea un PIN de 4 números:", 24f, FontStyles.Normal, TextMain, TextAlignmentOptions.MidlineLeft);
             SetRect(setupPinLbl.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-240f, -126f), new Vector2(420f, 36f));
-            var setupPin = CreateInputField("SetupPinInput", setupPanel.transform, "••••", InputField.ContentType.Pin, 4);
+            var setupPin = CreateTmpInputField("SetupPinInput", setupPanel.transform, "****", TMP_InputField.ContentType.Pin, 4);
             SetRect(setupPin.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-240f, -180f), new Vector2(420f, 64f));
 
-            var setupConfLbl = CreateText("ConfirmLabel", setupPanel.transform, "Repite el PIN:", 24, FontStyle.Normal, TextMain, TextAnchor.MiddleLeft);
+            var setupConfLbl = CreateTmpText("ConfirmLabel", setupPanel.transform, "Repite el PIN:", 24f, FontStyles.Normal, TextMain, TextAlignmentOptions.MidlineLeft);
             SetRect(setupConfLbl.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(240f, -126f), new Vector2(420f, 36f));
-            var setupConf = CreateInputField("SetupPinConfirmInput", setupPanel.transform, "••••", InputField.ContentType.Pin, 4);
+            var setupConf = CreateTmpInputField("SetupPinConfirmInput", setupPanel.transform, "****", TMP_InputField.ContentType.Pin, 4);
             SetRect(setupConf.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(240f, -180f), new Vector2(420f, 64f));
 
             var recoveryNoteBanner = CreatePanel("RecoveryNoteBanner", setupPanel.transform, CardSurface);
             SetRect(recoveryNoteBanner.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -256f), new Vector2(900f, 56f));
-            var recoveryNoteText = CreateText(
+            var recoveryNoteText = CreateTmpText(
                 "RecoveryNoteText",
                 recoveryNoteBanner.transform,
                 "Preguntas de recuperación: se usarán únicamente si olvidas tu PIN para poder restablecerlo sin internet.",
-                22,
-                FontStyle.Normal,
+                22f,
+                FontStyles.Normal,
                 TextMain,
-                TextAnchor.MiddleCenter);
+                TextAlignmentOptions.Center);
             var rnRt = recoveryNoteText.rectTransform;
             rnRt.anchorMin = Vector2.zero;
             rnRt.anchorMax = Vector2.one;
             rnRt.offsetMin = new Vector2(18f, 6f);
             rnRt.offsetMax = new Vector2(-18f, -6f);
-            recoveryNoteText.verticalOverflow = VerticalWrapMode.Truncate;
-            recoveryNoteText.resizeTextForBestFit = true;
-            recoveryNoteText.resizeTextMinSize = 16;
-            recoveryNoteText.resizeTextMaxSize = 22;
+            recoveryNoteText.overflowMode = TextOverflowModes.Truncate;
+            recoveryNoteText.enableAutoSizing = true;
+            recoveryNoteText.fontSizeMin = 16f;
+            recoveryNoteText.fontSizeMax = 22f;
 
-            var setupQ1 = CreateText("SetupQuestion1Label", setupPanel.transform, ParentalConfigData.DefaultQuestion1, 24, FontStyle.Bold, TextMain, TextAnchor.MiddleLeft);
+            var setupQ1 = CreateTmpText("SetupQuestion1Label", setupPanel.transform, ParentalConfigData.DefaultQuestion1, 24f, FontStyles.Bold, TextMain, TextAlignmentOptions.MidlineLeft);
             SetRect(setupQ1.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -322f), new Vector2(900f, 40f));
-            var setupA1 = CreateInputField("SetupAnswer1Input", setupPanel.transform, "Respuesta 1", InputField.ContentType.Standard, 64);
+            var setupA1 = CreateTmpInputField("SetupAnswer1Input", setupPanel.transform, "Respuesta 1", TMP_InputField.ContentType.Standard, 64);
             SetRect(setupA1.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -379f), new Vector2(900f, 62f));
 
-            var setupQ2 = CreateText("SetupQuestion2Label", setupPanel.transform, ParentalConfigData.DefaultQuestion2, 24, FontStyle.Bold, TextMain, TextAnchor.MiddleLeft);
+            var setupQ2 = CreateTmpText("SetupQuestion2Label", setupPanel.transform, ParentalConfigData.DefaultQuestion2, 24f, FontStyles.Bold, TextMain, TextAlignmentOptions.MidlineLeft);
             SetRect(setupQ2.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -452f), new Vector2(900f, 40f));
-            var setupA2 = CreateInputField("SetupAnswer2Input", setupPanel.transform, "Respuesta 2", InputField.ContentType.Standard, 64);
+            var setupA2 = CreateTmpInputField("SetupAnswer2Input", setupPanel.transform, "Respuesta 2", TMP_InputField.ContentType.Standard, 64);
             SetRect(setupA2.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -509f), new Vector2(900f, 62f));
 
-            var setupFeedback = CreateText("SetupFeedbackText", setupPanel.transform, string.Empty, 24, FontStyle.Normal, SoftCoral, TextAnchor.MiddleCenter);
+            var setupFeedback = CreateTmpText("SetupFeedbackText", setupPanel.transform, string.Empty, 24f, FontStyles.Normal, SoftCoral, TextAlignmentOptions.Center);
             SetRect(setupFeedback.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 148f), new Vector2(900f, 46f));
 
-            var setupCancel = CreateCooldownButton("SetupCancelButton", setupPanel.transform, "Cancelar", SoftCoral, TextLight, 28);
+            var setupCancel = CreateCooldownButton("SetupCancelButton", setupPanel.transform, "Cancelar", SoftCoral, TextLight, 28f);
             SetRect(setupCancel.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-180f, 68f), new Vector2(300f, 82f));
-            var setupSave = CreateCooldownButton("SetupSaveButton", setupPanel.transform, "Guardar PIN", SuccessGreen, TextLight, 28);
+            var setupSave = CreateCooldownButton("SetupSaveButton", setupPanel.transform, "Guardar PIN", SuccessGreen, TextLight, 28f);
             SetRect(setupSave.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(180f, 68f), new Vector2(300f, 82f));
 
             // 2. Unlock panel
             var unlockPanel = CreateModalCard("UnlockPanel", overlay.transform, "Zona Cuidador", new Vector2(760f, 540f));
-            var unlockHint = CreateText("UnlockHint", unlockPanel.transform, "Ingresa tu PIN de 4 números:", 28, FontStyle.Normal, TextMain, TextAnchor.MiddleCenter);
+            var unlockHint = CreateTmpText("UnlockHint", unlockPanel.transform, "Ingresa tu PIN de 4 números:", 28f, FontStyles.Normal, TextMain, TextAlignmentOptions.Center);
             SetRect(unlockHint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -158f), new Vector2(620f, 48f));
-            var unlockPin = CreateInputField("UnlockPinInput", unlockPanel.transform, "••••", InputField.ContentType.Pin, 4);
-            unlockPin.textComponent.alignment = TextAnchor.MiddleCenter;
+            var unlockPin = CreateTmpInputField("UnlockPinInput", unlockPanel.transform, "****", TMP_InputField.ContentType.Pin, 4);
+            if (unlockPin.textComponent is TextMeshProUGUI unlockTmp)
+            {
+                unlockTmp.alignment = TextAlignmentOptions.Center;
+            }
+            if (unlockPin.placeholder is TextMeshProUGUI unlockPh)
+            {
+                unlockPh.alignment = TextAlignmentOptions.Center;
+            }
             SetRect(unlockPin.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -236f), new Vector2(320f, 82f));
 
-            var unlockFeedback = CreateText("UnlockFeedbackText", unlockPanel.transform, string.Empty, 24, FontStyle.Normal, SoftCoral, TextAnchor.MiddleCenter);
+            var unlockFeedback = CreateTmpText("UnlockFeedbackText", unlockPanel.transform, string.Empty, 24f, FontStyles.Normal, SoftCoral, TextAlignmentOptions.Center);
             SetRect(unlockFeedback.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 200f), new Vector2(640f, 48f));
 
-            var forgotBtn = CreateCooldownButton("ForgotPinButton", unlockPanel.transform, "¿Olvidaste tu PIN?", CardSurface, TextMuted, 22);
+            var forgotBtn = CreateCooldownButton("ForgotPinButton", unlockPanel.transform, "¿Olvidaste tu PIN?", CardSurface, TextMuted, 22f);
             SetRect(forgotBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 140f), new Vector2(300f, 52f));
 
-            var unlockCancel = CreateCooldownButton("UnlockCancelButton", unlockPanel.transform, "Cancelar", SoftCoral, TextLight, 28);
+            var unlockCancel = CreateCooldownButton("UnlockCancelButton", unlockPanel.transform, "Cancelar", SoftCoral, TextLight, 28f);
             SetRect(unlockCancel.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-160f, 64f), new Vector2(260f, 78f));
-            var unlockSubmit = CreateCooldownButton("UnlockSubmitButton", unlockPanel.transform, "Entrar", CalmBlue, TextLight, 28);
+            var unlockSubmit = CreateCooldownButton("UnlockSubmitButton", unlockPanel.transform, "Entrar", CalmBlue, TextLight, 28f);
             SetRect(unlockSubmit.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(160f, 64f), new Vector2(260f, 78f));
 
             // 3. Recovery panel
             var recoveryPanel = CreateModalCard("RecoveryPanel", overlay.transform, "Recuperar PIN sin internet", new Vector2(1040f, 800f));
-            var recQ1 = CreateText("RecoveryQuestion1Label", recoveryPanel.transform, ParentalConfigData.DefaultQuestion1, 24, FontStyle.Bold, TextMain, TextAnchor.MiddleLeft);
+            var recQ1 = CreateTmpText("RecoveryQuestion1Label", recoveryPanel.transform, ParentalConfigData.DefaultQuestion1, 24f, FontStyles.Bold, TextMain, TextAlignmentOptions.MidlineLeft);
             SetRect(recQ1.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -138f), new Vector2(880f, 44f));
-            var recA1 = CreateInputField("RecoveryAnswer1Input", recoveryPanel.transform, "Respuesta 1", InputField.ContentType.Standard, 64);
+            var recA1 = CreateTmpInputField("RecoveryAnswer1Input", recoveryPanel.transform, "Respuesta 1", TMP_InputField.ContentType.Standard, 64);
             SetRect(recA1.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -198f), new Vector2(880f, 66f));
 
-            var recQ2 = CreateText("RecoveryQuestion2Label", recoveryPanel.transform, ParentalConfigData.DefaultQuestion2, 24, FontStyle.Bold, TextMain, TextAnchor.MiddleLeft);
+            var recQ2 = CreateTmpText("RecoveryQuestion2Label", recoveryPanel.transform, ParentalConfigData.DefaultQuestion2, 24f, FontStyles.Bold, TextMain, TextAlignmentOptions.MidlineLeft);
             SetRect(recQ2.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -280f), new Vector2(880f, 44f));
-            var recA2 = CreateInputField("RecoveryAnswer2Input", recoveryPanel.transform, "Respuesta 2", InputField.ContentType.Standard, 64);
+            var recA2 = CreateTmpInputField("RecoveryAnswer2Input", recoveryPanel.transform, "Respuesta 2", TMP_InputField.ContentType.Standard, 64);
             SetRect(recA2.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -340f), new Vector2(880f, 66f));
 
-            var recPinLbl = CreateText("NewPinLabel", recoveryPanel.transform, "Nuevo PIN (4 números):", 24, FontStyle.Normal, TextMain, TextAnchor.MiddleLeft);
+            var recPinLbl = CreateTmpText("NewPinLabel", recoveryPanel.transform, "Nuevo PIN (4 números):", 24f, FontStyles.Normal, TextMain, TextAlignmentOptions.MidlineLeft);
             SetRect(recPinLbl.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-235f, -424f), new Vector2(410f, 36f));
-            var recNewPin = CreateInputField("RecoveryNewPinInput", recoveryPanel.transform, "••••", InputField.ContentType.Pin, 4);
+            var recNewPin = CreateTmpInputField("RecoveryNewPinInput", recoveryPanel.transform, "****", TMP_InputField.ContentType.Pin, 4);
             SetRect(recNewPin.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-235f, -482f), new Vector2(410f, 66f));
 
-            var recConfLbl = CreateText("ConfirmNewPinLabel", recoveryPanel.transform, "Repite el nuevo PIN:", 24, FontStyle.Normal, TextMain, TextAnchor.MiddleLeft);
+            var recConfLbl = CreateTmpText("ConfirmNewPinLabel", recoveryPanel.transform, "Repite el nuevo PIN:", 24f, FontStyles.Normal, TextMain, TextAlignmentOptions.MidlineLeft);
             SetRect(recConfLbl.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(235f, -424f), new Vector2(410f, 36f));
-            var recConfPin = CreateInputField("RecoveryConfirmPinInput", recoveryPanel.transform, "••••", InputField.ContentType.Pin, 4);
+            var recConfPin = CreateTmpInputField("RecoveryConfirmPinInput", recoveryPanel.transform, "****", TMP_InputField.ContentType.Pin, 4);
             SetRect(recConfPin.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(235f, -482f), new Vector2(410f, 66f));
 
-            var recFeedback = CreateText("RecoveryFeedbackText", recoveryPanel.transform, string.Empty, 24, FontStyle.Normal, SoftCoral, TextAnchor.MiddleCenter);
+            var recFeedback = CreateTmpText("RecoveryFeedbackText", recoveryPanel.transform, string.Empty, 24f, FontStyles.Normal, SoftCoral, TextAlignmentOptions.Center);
             SetRect(recFeedback.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 152f), new Vector2(880f, 48f));
 
-            var recBack = CreateCooldownButton("RecoveryBackButton", recoveryPanel.transform, "Volver", SoftCoral, TextLight, 28);
+            var recBack = CreateCooldownButton("RecoveryBackButton", recoveryPanel.transform, "Volver", SoftCoral, TextLight, 28f);
             SetRect(recBack.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-180f, 72f), new Vector2(300f, 82f));
-            var recConfirm = CreateCooldownButton("RecoveryConfirmButton", recoveryPanel.transform, "Restablecer PIN", SuccessGreen, TextLight, 26);
+            var recConfirm = CreateCooldownButton("RecoveryConfirmButton", recoveryPanel.transform, "Restablecer PIN", SuccessGreen, TextLight, 26f);
             SetRect(recConfirm.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(180f, 72f), new Vector2(300f, 82f));
 
             // 4. Unlocked placeholder panel
             var unlockedPanel = CreateModalCard("UnlockedPanel", overlay.transform, "Zona Cuidador desbloqueada", new Vector2(860f, 480f));
-            var unlockedInfo = CreateText("UnlockedInfoText", unlockedPanel.transform, "Acceso verificado 100% offline.", 28, FontStyle.Normal, TextMain, TextAnchor.MiddleCenter);
+            var unlockedInfo = CreateTmpText("UnlockedInfoText", unlockedPanel.transform, "Acceso verificado 100% offline.", 28f, FontStyles.Normal, TextMain, TextAlignmentOptions.Center);
             SetRect(unlockedInfo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(740f, 140f));
 
-            var reopenGuide = CreateCooldownButton("ReopenGuideButton", unlockedPanel.transform, "Ver guía inicial", CalmBlue, TextLight, 26);
+            var reopenGuide = CreateCooldownButton("ReopenGuideButton", unlockedPanel.transform, "Ver guía inicial", CalmBlue, TextLight, 26f);
             SetRect(reopenGuide.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-180f, 76f), new Vector2(300f, 82f));
-            var unlockedClose = CreateCooldownButton("UnlockedCloseButton", unlockedPanel.transform, "Volver", SuccessGreen, TextLight, 28);
+            var unlockedClose = CreateCooldownButton("UnlockedCloseButton", unlockedPanel.transform, "Volver", SuccessGreen, TextLight, 28f);
             SetRect(unlockedClose.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(180f, 76f), new Vector2(300f, 82f));
 
             setupPanel.SetActive(false);
@@ -645,7 +749,7 @@ namespace HablaConmigo.Editor
             hRt.anchoredPosition = Vector2.zero;
             hRt.sizeDelta = new Vector2(0f, 96f);
 
-            var title = CreateText("Title", header.transform, titleText, 36, FontStyle.Bold, TextMain, TextAnchor.MiddleCenter);
+            var title = CreateTmpText("Title", header.transform, titleText, 36f, FontStyles.Bold, TextMain, TextAlignmentOptions.Center);
             Stretch(title.rectTransform);
             return card;
         }
@@ -684,14 +788,14 @@ namespace HablaConmigo.Editor
             camGo.AddComponent<AudioListener>();
         }
 
-        private static void CreateEventSystem()
+        internal static void CreateEventSystem()
         {
             var esGo = new GameObject("EventSystem");
             esGo.AddComponent<EventSystem>();
             esGo.AddComponent<StandaloneInputModule>();
         }
 
-        private static Canvas CreateCanvas(string name)
+        internal static Canvas CreateCanvas(string name)
         {
             var canvasGo = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = canvasGo.GetComponent<Canvas>();
@@ -705,84 +809,202 @@ namespace HablaConmigo.Editor
             return canvas;
         }
 
-        private static GameObject CreatePanel(string name, Transform parent, Color color)
+        internal static GameObject CreatePanel(string name, Transform parent, Color color, Sprite sprite = null)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(parent, false);
             var img = go.GetComponent<Image>();
             img.color = color;
+            if (sprite != null)
+            {
+                img.sprite = sprite;
+                img.type = sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
+            }
             return go;
         }
 
-        private static Text CreateText(string name, Transform parent, string content, int fontSize, FontStyle style, Color color, TextAnchor align)
+        internal static TextMeshProUGUI CreateTmpText(
+            string name,
+            Transform parent,
+            string content,
+            float fontSize,
+            FontStyles style,
+            Color color,
+            TextAlignmentOptions align)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
             go.transform.SetParent(parent, false);
-            var text = go.GetComponent<Text>();
-            // shortcut: uses built-in LegacyRuntime.ttf with UnityEngine.UI until TMP Essential Resources and Nunito/Fredoka SDF fonts are imported.
-            text.font = GetUiFont();
+            var text = go.GetComponent<TextMeshProUGUI>();
+            TMP_FontAsset font = GetTmpFont();
+            if (font != null) text.font = font;
             text.text = content;
             text.fontSize = fontSize;
             text.fontStyle = style;
             text.color = color;
             text.alignment = align;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.enableWordWrapping = true;
+            text.overflowMode = TextOverflowModes.Overflow;
             text.raycastTarget = false;
             return text;
         }
 
-        private static CooldownButton CreateCooldownButton(string name, Transform parent, string label, Color bgColor, Color textColor, int fontSize)
+        internal static CooldownButton CreateCooldownButton(
+            string name,
+            Transform parent,
+            string label,
+            Color bgColor,
+            Color textColor,
+            float fontSize,
+            Sprite sprite = null)
         {
-            var go = CreatePanel(name, parent, bgColor);
+            var go = CreatePanel(name, parent, bgColor, sprite);
             var btn = go.AddComponent<CooldownButton>();
             btn.targetGraphic = go.GetComponent<Image>();
 
-            var text = CreateText("Label", go.transform, label, fontSize, FontStyle.Bold, textColor, TextAnchor.MiddleCenter);
+            var text = CreateTmpText("Label", go.transform, label, fontSize, FontStyles.Bold, textColor, TextAlignmentOptions.Center);
             Stretch(text.rectTransform);
             return btn;
         }
 
-        private static InputField CreateInputField(string name, Transform parent, string placeholderText, InputField.ContentType contentType, int characterLimit)
+        internal static TMP_InputField CreateTmpInputField(
+            string name,
+            Transform parent,
+            string placeholderText,
+            TMP_InputField.ContentType contentType,
+            int characterLimit)
         {
             var go = CreatePanel(name, parent, InputSurface);
-            var field = go.AddComponent<InputField>();
+            TMP_FontAsset font = GetTmpFont();
+
+            var viewportGo = new GameObject("Text Area", typeof(RectTransform), typeof(RectMask2D));
+            viewportGo.transform.SetParent(go.transform, false);
+            var vpRt = viewportGo.GetComponent<RectTransform>();
+            vpRt.anchorMin = Vector2.zero;
+            vpRt.anchorMax = Vector2.one;
+            vpRt.offsetMin = new Vector2(20f, 8f);
+            vpRt.offsetMax = new Vector2(-20f, -8f);
+
+            var textComp = CreateTmpText("Text", viewportGo.transform, string.Empty, 28f, FontStyles.Normal, TextMain, TextAlignmentOptions.MidlineLeft);
+            if (font != null) textComp.font = font;
+            textComp.fontSize = 28f;
+            textComp.richText = false;
+            textComp.enableWordWrapping = false;
+            textComp.overflowMode = TextOverflowModes.Overflow;
+            Stretch(textComp.rectTransform);
+
+            var placeholder = CreateTmpText("Placeholder", viewportGo.transform, placeholderText, 28f, FontStyles.Italic, TextMuted, TextAlignmentOptions.MidlineLeft);
+            if (font != null) placeholder.font = font;
+            placeholder.fontSize = 28f;
+            placeholder.enableWordWrapping = false;
+            placeholder.overflowMode = TextOverflowModes.Ellipsis;
+            Stretch(placeholder.rectTransform);
+
+            var field = go.AddComponent<TMP_InputField>();
             field.targetGraphic = go.GetComponent<Image>();
-            field.contentType = contentType;
-            field.characterLimit = characterLimit;
-
-            var textComp = CreateText("Text", go.transform, string.Empty, 28, FontStyle.Normal, TextMain, TextAnchor.MiddleLeft);
-            textComp.supportRichText = false;
-            textComp.horizontalOverflow = HorizontalWrapMode.Overflow;
-            textComp.verticalOverflow = VerticalWrapMode.Truncate;
-            textComp.rectTransform.anchorMin = Vector2.zero;
-            textComp.rectTransform.anchorMax = Vector2.one;
-            textComp.rectTransform.offsetMin = new Vector2(20f, 8f);
-            textComp.rectTransform.offsetMax = new Vector2(-20f, -8f);
-
-            var placeholder = CreateText("Placeholder", go.transform, placeholderText, 28, FontStyle.Italic, TextMuted, TextAnchor.MiddleLeft);
-            placeholder.rectTransform.anchorMin = Vector2.zero;
-            placeholder.rectTransform.anchorMax = Vector2.one;
-            placeholder.rectTransform.offsetMin = new Vector2(20f, 8f);
-            placeholder.rectTransform.offsetMax = new Vector2(-20f, -8f);
-
+            field.textViewport = vpRt;
             field.textComponent = textComp;
             field.placeholder = placeholder;
+            field.contentType = contentType;
+            field.characterLimit = characterLimit;
+            field.asteriskChar = '*';
+            field.customCaretColor = true;
+            field.caretColor = TextMain;
+            field.selectionColor = new Color(CalmBlue.r, CalmBlue.g, CalmBlue.b, 0.3f);
+
+            // Avoid TMP 3.0.7 SetGlobalFontAsset/SetGlobalPointSize NullReferenceException in EditMode.
+            var fieldSo = new SerializedObject(field);
+            var fontProp = fieldSo.FindProperty("m_GlobalFontAsset");
+            if (fontProp != null && font != null)
+            {
+                fontProp.objectReferenceValue = font;
+            }
+            var pointSizeProp = fieldSo.FindProperty("m_GlobalPointSize");
+            if (pointSizeProp != null)
+            {
+                pointSizeProp.floatValue = 28f;
+            }
+            fieldSo.ApplyModifiedPropertiesWithoutUndo();
+
             return field;
         }
 
-        private static Font GetUiFont()
+        internal static StarIndicatorView CreateStarIndicator(
+            string name,
+            Transform parent,
+            Sprite filledStar,
+            Sprite emptyStar,
+            int initialStars,
+            float starSize,
+            float spacing,
+            bool hideEmptyStars,
+            Color? activeColorOverride = null,
+            Color? inactiveColorOverride = null)
         {
-            if (_cachedFont != null) return _cachedFont;
-            _cachedFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (_cachedFont == null)
+            var go = new GameObject(name, typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            go.transform.SetParent(parent, false);
+            var hlg = go.GetComponent<HorizontalLayoutGroup>();
+            hlg.spacing = spacing;
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.childControlWidth = false;
+            hlg.childControlHeight = false;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = false;
+
+            var slots = new UnityEngine.Object[3];
+            for (int i = 0; i < 3; i++)
             {
-                _cachedFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+                var starGo = new GameObject($"Star_{i + 1}", typeof(RectTransform), typeof(Image));
+                starGo.transform.SetParent(go.transform, false);
+                var rt = starGo.GetComponent<RectTransform>();
+                rt.sizeDelta = new Vector2(starSize, starSize);
+                var img = starGo.GetComponent<Image>();
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+                img.sprite = filledStar;
+                slots[i] = img;
             }
-            return _cachedFont;
+
+            var indicator = go.AddComponent<StarIndicatorView>();
+            var so = new SerializedObject(indicator);
+            SetObjArray(so, "starSlots", slots);
+            SetObj(so, "filledStarSprite", filledStar);
+            SetObj(so, "emptyStarSprite", emptyStar);
+            SetBool(so, "hideEmptyStars", hideEmptyStars);
+            if (activeColorOverride.HasValue) SetColor(so, "activeColor", activeColorOverride.Value);
+            if (inactiveColorOverride.HasValue) SetColor(so, "inactiveColor", inactiveColorOverride.Value);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            indicator.SetStars(initialStars);
+            return indicator;
         }
 
-        private static void Stretch(RectTransform rt)
+        internal static TMP_FontAsset GetTmpFont()
+        {
+            if (_cachedTmpFont != null) return _cachedTmpFont;
+
+            _cachedTmpFont = TMP_Settings.defaultFontAsset;
+            if (_cachedTmpFont == null)
+            {
+                _cachedTmpFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FallbackTmpFontPath);
+            }
+            if (_cachedTmpFont == null)
+            {
+                string[] guids = AssetDatabase.FindAssets("t:TMP_FontAsset");
+                for (int i = 0; i < guids.Length; i++)
+                {
+                    string assetPath = AssetDatabase.GUIDToAssetPath(guids[i]);
+                    var candidate = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
+                    if (candidate != null)
+                    {
+                        _cachedTmpFont = candidate;
+                        break;
+                    }
+                }
+            }
+            return _cachedTmpFont;
+        }
+
+        internal static void Stretch(RectTransform rt)
         {
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
@@ -790,7 +1012,7 @@ namespace HablaConmigo.Editor
             rt.offsetMax = Vector2.zero;
         }
 
-        private static void SetRect(RectTransform rt, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Vector2 sizeDelta)
+        internal static void SetRect(RectTransform rt, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Vector2 sizeDelta)
         {
             rt.anchorMin = anchorMin;
             rt.anchorMax = anchorMax;
@@ -799,7 +1021,7 @@ namespace HablaConmigo.Editor
             rt.sizeDelta = sizeDelta;
         }
 
-        private static void SetObj(SerializedObject so, string propName, UnityEngine.Object value)
+        internal static void SetObj(SerializedObject so, string propName, UnityEngine.Object value)
         {
             var prop = so.FindProperty(propName);
             if (prop == null)
@@ -809,7 +1031,21 @@ namespace HablaConmigo.Editor
             prop.objectReferenceValue = value;
         }
 
-        private static void SetBool(SerializedObject so, string propName, bool value)
+        internal static void SetObjArray(SerializedObject so, string propName, UnityEngine.Object[] values)
+        {
+            var prop = so.FindProperty(propName);
+            if (prop == null || !prop.isArray)
+            {
+                throw new MissingFieldException($"SerializedProperty array '{propName}' no encontrada en '{so.targetObject.GetType().Name}'.");
+            }
+            prop.arraySize = values != null ? values.Length : 0;
+            for (int i = 0; i < prop.arraySize; i++)
+            {
+                prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            }
+        }
+
+        internal static void SetBool(SerializedObject so, string propName, bool value)
         {
             var prop = so.FindProperty(propName);
             if (prop == null)
@@ -819,7 +1055,17 @@ namespace HablaConmigo.Editor
             prop.boolValue = value;
         }
 
-        private static T GetOrCreateAsset<T>(string path) where T : ScriptableObject
+        internal static void SetColor(SerializedObject so, string propName, Color value)
+        {
+            var prop = so.FindProperty(propName);
+            if (prop == null)
+            {
+                throw new MissingFieldException($"SerializedProperty '{propName}' no encontrada en '{so.targetObject.GetType().Name}'.");
+            }
+            prop.colorValue = value;
+        }
+
+        internal static T GetOrCreateAsset<T>(string path) where T : ScriptableObject
         {
             var existing = AssetDatabase.LoadAssetAtPath<T>(path);
             if (existing != null) return existing;
@@ -829,7 +1075,7 @@ namespace HablaConmigo.Editor
             return instance;
         }
 
-        private static void EnsureFolder(string assetPath)
+        internal static void EnsureFolder(string assetPath)
         {
             if (AssetDatabase.IsValidFolder(assetPath)) return;
             string[] parts = assetPath.Split('/');
@@ -845,7 +1091,7 @@ namespace HablaConmigo.Editor
             }
         }
 
-        private static Color Hex(string hex)
+        internal static Color Hex(string hex)
         {
             if (ColorUtility.TryParseHtmlString(hex, out var color)) return color;
             return BgCream;

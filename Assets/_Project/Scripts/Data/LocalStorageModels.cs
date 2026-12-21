@@ -11,6 +11,7 @@ namespace HablaConmigo.Data
         public string displayName;
         public StarLevel starLevel = StarLevel.OneStar;
         public SensoryMode sensoryMode = SensoryMode.Dinamico;
+        public string selectedCharacterId = "perrito";
         public string createdAtUtc;
     }
 
