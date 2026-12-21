@@ -1,6 +1,7 @@
 using HablaConmigo.Data;
 using HablaConmigo.Sync;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HablaConmigo.Core
 {
@@ -10,8 +11,11 @@ namespace HablaConmigo.Core
 
         [SerializeField] private QualityProfilesSO qualityProfiles;
         [SerializeField] private SensoryPresetsSO sensoryPresets;
+        [SerializeField] private bool autoLoadProfileSelectOnBoot = true;
 
         public IProgressSyncService SyncService { get; private set; }
+        public LocalStorageService Storage { get; private set; }
+        public ChildProfileData ActiveProfile { get; private set; }
         public GraphicQualityTier CurrentQualityTier { get; private set; }
         public QualityProfile ActiveQualityProfile { get; private set; }
         public SensoryPresetsSO SensoryPresets => sensoryPresets;
@@ -28,8 +32,31 @@ namespace HablaConmigo.Core
             DontDestroyOnLoad(gameObject);
 
             EnforceLandscape();
+            Storage = new LocalStorageService();
             SyncService = new NoOpSyncService();
             ApplyQuality(QualityProfilesSO.DetectDefaultTier(SystemInfo.systemMemorySize));
+        }
+
+        private void Start()
+        {
+            if (autoLoadProfileSelectOnBoot && SceneManager.GetActiveScene().name == SceneNames.Boot)
+            {
+                SceneRouter.GoToProfileSelect();
+            }
+        }
+
+        public void SetActiveProfile(ChildProfileData profile)
+        {
+            ActiveProfile = profile;
+            if (profile != null && Storage != null)
+            {
+                var store = Storage.LoadProfiles();
+                if (store.lastSelectedProfileId != profile.id)
+                {
+                    store.lastSelectedProfileId = profile.id;
+                    Storage.SaveProfiles(store);
+                }
+            }
         }
 
         public void ApplyQuality(GraphicQualityTier tier)

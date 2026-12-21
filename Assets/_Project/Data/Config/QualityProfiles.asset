@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67a2e5878a90d3a409755471b74a6df9, type: 3}
+  m_Name: QualityProfiles
+  m_EditorClassIdentifier: 
+  profiles:
+  - tier: 0
+    renderScale: 0.75
+    targetFrameRate: 30
+    msaaSamples: 0
+    enableParticles: 0
+    enableSoftShadows: 0
+  - tier: 1
+    renderScale: 0.9
+    targetFrameRate: 60
+    msaaSamples: 2
+    enableParticles: 1
+    enableSoftShadows: 0
+  - tier: 2
+    renderScale: 1
+    targetFrameRate: 60
+    msaaSamples: 4
+    enableParticles: 1
+    enableSoftShadows: 1
