@@ -1,0 +1,7 @@
+{
+    "mcpServers": {
+        "bb-mcp": {
+            "serverUrl": "http://localhost:3000/bb-mcp"
+        }
+    }
+}
