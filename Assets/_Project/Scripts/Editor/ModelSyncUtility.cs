@@ -149,7 +149,7 @@ namespace HablaConmigo.Editor
                 def.realMouthScale = mouthScale;
                 EditorUtility.SetDirty(def);
 
-                synced.Add($"{member.fileStem} ({(hasSnout ? "2 planos: head + snout" : "1 plano: head")})");
+                synced.Add($"{member.fileStem} ({(hasSnout ? "2 planos: head + snout" : "1 plano: head")}, 7 animaciones)");
             }
 
             AssetDatabase.SaveAssets();
@@ -262,6 +262,13 @@ namespace HablaConmigo.Editor
                             EnsureAnchor(snout, "MouthAnchor", mouthOffset);
                         }
                     }
+
+                    CharacterMotionController motion = instance.GetComponent<CharacterMotionController>();
+                    if (motion == null)
+                    {
+                        motion = instance.AddComponent<CharacterMotionController>();
+                    }
+                    motion.BindRig(addMouthAnchor);
                 }
 
                 GameObject saved = PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
@@ -486,6 +493,30 @@ namespace HablaConmigo.Editor
                 "Equilibrado debe reducir velocidad de clips.");
             Assert(Mathf.Approximately(CharacterPresenter.ComputeClipPlaybackSpeed(new SensoryPreset { mode = SensoryMode.Dinamico, animationSpeed = 1f }), 1f),
                 "Dinámico debe usar speed = 1.");
+
+            CharacterMotionController.ComputeSensoryScales(new SensoryPreset { mode = SensoryMode.Dinamico, animationSpeed = 1f }, out float dynAmp, out float dynSpd);
+            CharacterMotionController.ComputeSensoryScales(new SensoryPreset { mode = SensoryMode.Equilibrado, animationSpeed = 0.75f }, out float eqAmp, out float eqSpd);
+            CharacterMotionController.ComputeSensoryScales(new SensoryPreset { mode = SensoryMode.CalmaTotal, animationSpeed = 0.5f }, out float calmAmp, out float calmSpd);
+            Assert(Mathf.Approximately(dynAmp, 1f) && dynSpd >= 1f, "Dinámico debe usar amplitud completa.");
+            Assert(Mathf.Approximately(eqAmp, 0.5f) && eqSpd < dynSpd, "Equilibrado debe reducir amplitud (~50%) y velocidad.");
+            Assert(Mathf.Approximately(calmAmp, 0f) && Mathf.Approximately(calmSpd, 0f), "CalmaTotal debe pausar suavemente el movimiento.");
+
+            foreach (CastSpec member in Cast)
+            {
+                CharacterDefinitionSO def = AssetDatabase.LoadAssetAtPath<CharacterDefinitionSO>(member.assetPath);
+                if (def == null || !def.HasActiveRealModel) continue;
+
+                CharacterMotionController motion = def.realModelPrefab.GetComponent<CharacterMotionController>();
+                Assert(motion != null && motion.HasCompleteBaseRig,
+                    $"{member.fileStem}.prefab debe tener CharacterMotionController con los 7 pivotes base.");
+                Assert(CharacterPresenter.FindChildRecursiveIgnoreCase(def.realModelPrefab.transform, "FaceAnchor") != null,
+                    $"{member.fileStem}.prefab perdió su FaceAnchor.");
+                if (member.id == "perrito")
+                {
+                    Assert(CharacterPresenter.FindChildRecursiveIgnoreCase(def.realModelPrefab.transform, "MouthAnchor") != null,
+                        "Perrito.prefab perdió su MouthAnchor.");
+                }
+            }
 
             if (perritoSet != null)
             {

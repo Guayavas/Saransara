@@ -25,6 +25,12 @@ namespace HablaConmigo.Characters
         private bool _baseCached;
         private Animation _legacyAnimation;
         private Animator _animator;
+        private CharacterMotionController _motionController;
+        private SensoryPreset _currentPreset = new SensoryPreset { mode = SensoryMode.Dinamico, animationSpeed = 1f };
+        private CharacterAction _followUpAction = CharacterAction.Idle;
+        private float _followUpDuration;
+        private FaceExpression _followUpExpression = FaceExpression.Neutral;
+        private bool _hasFollowUp;
         private string _idleClipName;
         private string _happyClipName;
         private bool _hasModelClips;
@@ -32,6 +38,7 @@ namespace HablaConmigo.Characters
         public CharacterDefinitionSO CurrentCharacter { get; private set; }
         public Transform ModelRoot => modelRoot;
         public FaceExpressionController FaceController => faceController;
+        public CharacterMotionController MotionController => _motionController;
         public bool UseRealModels => useRealModels;
 
         private void Awake()
@@ -62,6 +69,7 @@ namespace HablaConmigo.Characters
         public void ApplySensoryPreset(SensoryPreset preset)
         {
             CacheBaseTransform();
+            _currentPreset = preset;
             _animationSpeed = Mathf.Max(0.25f, preset.animationSpeed);
             _motionFactor = ComputeMotionFactor(preset);
             _clipPlaybackSpeed = ComputeClipPlaybackSpeed(preset);
@@ -71,6 +79,11 @@ namespace HablaConmigo.Characters
                 _hopTimer = 0f;
                 visualBounceRoot.localPosition = _baseLocalPosition;
                 visualBounceRoot.localScale = _baseLocalScale;
+            }
+
+            if (_motionController != null)
+            {
+                _motionController.ApplySensoryPreset(preset);
             }
 
             ApplyClipPlaybackState(false);
@@ -119,24 +132,81 @@ namespace HablaConmigo.Characters
             AttachFaceToModel(spawnedModel, definition, useReal, activeSet);
             InitializeModelAnimations(spawnedModel);
 
+            _motionController = spawnedModel != null ? spawnedModel.GetComponentInChildren<CharacterMotionController>() : null;
+            if (useReal && spawnedModel != null && _motionController == null)
+            {
+                _motionController = spawnedModel.AddComponent<CharacterMotionController>();
+                bool enableEars = FindChildRecursiveIgnoreCase(spawnedModel.transform, "snout") != null;
+                _motionController.BindRig(enableEars);
+            }
+
+            if (_motionController != null)
+            {
+                _motionController.RefreshBasePose();
+                _motionController.ApplySensoryPreset(_currentPreset);
+                _motionController.PlayAction(CharacterAction.Idle);
+            }
+
             if (faceController != null)
             {
                 faceController.SetExpressionSet(activeSet);
                 faceController.SetExpression(initialExpression);
             }
 
+            _hasFollowUp = false;
             _reactionTimer = 0f;
             _hopTimer = 0f;
         }
 
-        public void PlayReaction(FaceExpression expression, float durationSeconds = 2.4f)
+        public void PlayAction(CharacterAction action, float duration = 0f)
         {
+            PlayAction(action, duration, DefaultExpressionFor(action));
+        }
+
+        public void PlayAction(CharacterAction action, float duration, FaceExpression expression)
+        {
+            _hasFollowUp = false;
             if (faceController != null)
             {
                 faceController.SetExpression(expression);
             }
 
-            _reactionTimer = Mathf.Max(0.1f, durationSeconds);
+            _reactionTimer = duration > 0f ? duration : 0f;
+
+            if (_motionController != null)
+            {
+                _motionController.PlayAction(action, duration);
+                return;
+            }
+
+            if (action == CharacterAction.Celebrate || action == CharacterAction.Encourage || action == CharacterAction.Surprised)
+            {
+                TriggerLegacyOrBounceReaction();
+            }
+        }
+
+        public void PlayActionSequence(
+            CharacterAction firstAction,
+            float firstDuration,
+            FaceExpression firstExpression,
+            CharacterAction nextAction,
+            float nextDuration,
+            FaceExpression nextExpression)
+        {
+            PlayAction(firstAction, firstDuration, firstExpression);
+            _hasFollowUp = true;
+            _followUpAction = nextAction;
+            _followUpDuration = nextDuration;
+            _followUpExpression = nextExpression;
+        }
+
+        public void PlayReaction(FaceExpression expression, float durationSeconds = 2.4f)
+        {
+            PlayAction(CharacterAction.Encourage, Mathf.Max(0.1f, durationSeconds), expression);
+        }
+
+        private void TriggerLegacyOrBounceReaction()
+        {
             if (_hasModelClips)
             {
                 if (_clipPlaybackSpeed > 0f && !string.IsNullOrEmpty(_happyClipName))
@@ -166,6 +236,16 @@ namespace HablaConmigo.Characters
             }
         }
 
+        private static FaceExpression DefaultExpressionFor(CharacterAction action) => action switch
+        {
+            CharacterAction.Celebrate => FaceExpression.Feliz,
+            CharacterAction.Encourage => FaceExpression.Animo,
+            CharacterAction.Talk => FaceExpression.Feliz,
+            CharacterAction.Surprised => FaceExpression.Sorpresa,
+            CharacterAction.Sad => FaceExpression.Pensando,
+            _ => FaceExpression.Neutral
+        };
+
         private void Update()
         {
             float dt = Time.deltaTime;
@@ -175,19 +255,32 @@ namespace HablaConmigo.Characters
                 _reactionTimer -= dt;
                 if (_reactionTimer <= 0f)
                 {
-                    if (faceController != null)
+                    if (_hasFollowUp)
                     {
-                        faceController.SetExpression(FaceExpression.Neutral);
+                        _hasFollowUp = false;
+                        PlayAction(_followUpAction, _followUpDuration, _followUpExpression);
                     }
-
-                    if (_clipPlaybackSpeed > 0f && _animator != null && _animator.runtimeAnimatorController != null && !string.IsNullOrEmpty(_idleClipName))
+                    else
                     {
-                        _animator.CrossFade(_idleClipName, 0.2f);
+                        if (faceController != null)
+                        {
+                            faceController.SetExpression(FaceExpression.Neutral);
+                        }
+
+                        if (_motionController != null)
+                        {
+                            _motionController.PlayAction(CharacterAction.Idle);
+                        }
+
+                        if (_clipPlaybackSpeed > 0f && _animator != null && _animator.runtimeAnimatorController != null && !string.IsNullOrEmpty(_idleClipName))
+                        {
+                            _animator.CrossFade(_idleClipName, 0.2f);
+                        }
                     }
                 }
             }
 
-            if (_hasModelClips || visualBounceRoot == null || _motionFactor <= 0f)
+            if (_motionController != null || _hasModelClips || visualBounceRoot == null || _motionFactor <= 0f)
             {
                 return;
             }

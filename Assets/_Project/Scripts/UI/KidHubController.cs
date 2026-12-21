@@ -230,7 +230,16 @@ namespace HablaConmigo.UI
             if (characterPresenter != null)
             {
                 characterPresenter.SetCharacter(definition, FaceExpression.Feliz);
-                characterPresenter.PlayReaction(FaceExpression.Feliz, 2.2f);
+                if (saveSelection)
+                {
+                    characterPresenter.PlayActionSequence(
+                        CharacterAction.Encourage, 1.35f, FaceExpression.Feliz,
+                        CharacterAction.Talk, 1.85f, FaceExpression.Feliz);
+                }
+                else
+                {
+                    characterPresenter.PlayAction(CharacterAction.Talk, 2.2f, FaceExpression.Feliz);
+                }
             }
 
             if (speechBubbleText != null)
@@ -295,7 +304,7 @@ namespace HablaConmigo.UI
 
             if (characterPresenter != null)
             {
-                characterPresenter.PlayReaction(FaceExpression.Feliz, 2.4f);
+                characterPresenter.PlayAction(CharacterAction.Celebrate, 1.65f, FaceExpression.Feliz);
                 if (speechBubbleText != null && characterPresenter.CurrentCharacter != null)
                 {
                     speechBubbleText.text = characterPresenter.CurrentCharacter.FormatActivitySoon(module.title);
