@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22e58364094e9744ca9f089dce429d74, type: 3}
+  m_Name: FaceExpressionSet_Perrito
+  m_EditorClassIdentifier: 
+  entries:
+  - expression: 0
+    sprite: {fileID: 21300000, guid: d67792417dea7dc4cbae35ebcf024259, type: 3}
+    mouthSprite: {fileID: 21300000, guid: 689bcae77393d8046afbd4ce0cb022ea, type: 3}
+  - expression: 1
+    sprite: {fileID: 21300000, guid: 3221af797158be14c8e2d47c8770d26e, type: 3}
+    mouthSprite: {fileID: 21300000, guid: 9b9c89a224f14c547a15678da6953446, type: 3}
+  - expression: 2
+    sprite: {fileID: 21300000, guid: e77fca6f335024a45b90bca1f0c7af92, type: 3}
+    mouthSprite: {fileID: 21300000, guid: 5551b3d6775b13c45b02ca7ceeca93c0, type: 3}
+  - expression: 3
+    sprite: {fileID: 21300000, guid: 075f6cc97bc39a742af080f4868a3eb4, type: 3}
+    mouthSprite: {fileID: 21300000, guid: 5667a0b6d17ffb34ea8a411b81c8fcb3, type: 3}
+  - expression: 4
+    sprite: {fileID: 21300000, guid: 72b8a6a4c5062454a87b401ec3e641c7, type: 3}
+    mouthSprite: {fileID: 21300000, guid: a041af632ad7aaf438434ae7418ff7ab, type: 3}

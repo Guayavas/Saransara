@@ -84,11 +84,15 @@ namespace HablaConmigo.Characters
                 return;
             }
 
-            // Keep the shared face overlay safe while clearing the previous model under ModelRoot.
+            // Keep the shared face and optional mouth overlays safe while clearing ModelRoot.
+            Transform safeParent = visualBounceRoot != null ? visualBounceRoot : transform;
             if (faceController != null)
             {
-                Transform safeParent = visualBounceRoot != null ? visualBounceRoot : transform;
                 faceController.transform.SetParent(safeParent, false);
+                if (faceController.MouthRenderer != null)
+                {
+                    faceController.MouthRenderer.transform.SetParent(safeParent, false);
+                }
             }
 
             for (int i = modelRoot.childCount - 1; i >= 0; i--)
@@ -108,12 +112,16 @@ namespace HablaConmigo.Characters
                 spawnedModel.transform.localScale = useReal ? definition.realModelLocalScale : definition.modelLocalScale;
             }
 
-            AttachFaceToModel(spawnedModel, definition, useReal);
+            FaceExpressionSetSO activeSet = useReal && definition.realExpressionSet != null
+                ? definition.realExpressionSet
+                : definition.expressionSet;
+
+            AttachFaceToModel(spawnedModel, definition, useReal, activeSet);
             InitializeModelAnimations(spawnedModel);
 
             if (faceController != null)
             {
-                faceController.SetExpressionSet(definition.expressionSet);
+                faceController.SetExpressionSet(activeSet);
                 faceController.SetExpression(initialExpression);
             }
 
@@ -316,7 +324,7 @@ namespace HablaConmigo.Characters
             }
         }
 
-        private void AttachFaceToModel(GameObject spawnedModel, CharacterDefinitionSO definition, bool useReal)
+        private void AttachFaceToModel(GameObject spawnedModel, CharacterDefinitionSO definition, bool useReal, FaceExpressionSetSO activeSet)
         {
             if (faceController == null) return;
 
@@ -342,13 +350,59 @@ namespace HablaConmigo.Characters
                 faceTransform.localPosition = Vector3.zero;
                 faceTransform.localRotation = Quaternion.identity;
                 faceTransform.localScale = Vector3.one * scale;
+            }
+            else
+            {
+                faceTransform.SetParent(modelRoot, false);
+                faceTransform.localPosition = useReal ? definition.realFaceLocalOffset : definition.faceLocalOffset;
+                faceTransform.localRotation = Quaternion.identity;
+                faceTransform.localScale = Vector3.one * scale;
+            }
+
+            bool hasSplitMouth = activeSet != null && activeSet.GetMouthSprite(FaceExpression.Neutral) != null;
+            if (!hasSplitMouth)
+            {
+                if (faceController.MouthRenderer != null)
+                {
+                    faceController.MouthRenderer.enabled = false;
+                }
                 return;
             }
 
-            faceTransform.SetParent(modelRoot, false);
-            faceTransform.localPosition = useReal ? definition.realFaceLocalOffset : definition.faceLocalOffset;
-            faceTransform.localRotation = Quaternion.identity;
-            faceTransform.localScale = Vector3.one * scale;
+            SpriteRenderer mouthRenderer = faceController.MouthRenderer;
+            if (mouthRenderer == null)
+            {
+                var mouthGo = new GameObject("MouthPlane");
+                mouthRenderer = mouthGo.AddComponent<SpriteRenderer>();
+                mouthRenderer.sortingOrder = 6;
+                faceController.SetMouthRenderer(mouthRenderer);
+            }
+
+            Transform mouthTransform = mouthRenderer.transform;
+            Transform mouthAnchor = spawnedModel != null ? FindChildRecursiveIgnoreCase(spawnedModel.transform, "MouthAnchor") : null;
+            if (mouthAnchor != null)
+            {
+                mouthTransform.SetParent(mouthAnchor, false);
+                mouthTransform.localPosition = Vector3.zero;
+                mouthTransform.localRotation = Quaternion.identity;
+                mouthTransform.localScale = Vector3.one * definition.realMouthScale;
+                return;
+            }
+
+            Transform snout = spawnedModel != null ? FindChildRecursiveIgnoreCase(spawnedModel.transform, "snout") : null;
+            if (snout != null)
+            {
+                mouthTransform.SetParent(snout, false);
+                mouthTransform.localPosition = definition.realMouthLocalOffset;
+                mouthTransform.localRotation = Quaternion.identity;
+                mouthTransform.localScale = Vector3.one * definition.realMouthScale;
+                return;
+            }
+
+            mouthTransform.SetParent(faceTransform.parent, false);
+            mouthTransform.localPosition = definition.realMouthLocalOffset;
+            mouthTransform.localRotation = Quaternion.identity;
+            mouthTransform.localScale = Vector3.one * definition.realMouthScale;
         }
 
         private void CacheBaseTransform()

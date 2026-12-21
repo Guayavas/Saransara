@@ -20,8 +20,11 @@ namespace HablaConmigo.Characters
         public Vector3 realModelLocalOffset = Vector3.zero;
         public Vector3 realModelLocalRotation = Vector3.zero;
         public Vector3 realModelLocalScale = Vector3.one;
-        public Vector3 realFaceLocalOffset = new Vector3(0f, 0.44f, -0.49f);
-        public float realFaceScale = 0.68f;
+        public Vector3 realFaceLocalOffset = new Vector3(0f, 0.51f, -0.495f);
+        public float realFaceScale = 0.86f;
+        public FaceExpressionSetSO realExpressionSet;
+        public Vector3 realMouthLocalOffset = new Vector3(0f, -0.045f, -0.215f);
+        public float realMouthScale = 0.42f;
 
         public bool HasActiveRealModel => useRealModel && realModelPrefab != null;
 
