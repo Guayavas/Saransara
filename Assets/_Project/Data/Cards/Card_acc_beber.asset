@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 1
   image: {fileID: 21300000, guid: 2318d795ed96375418d69acc19e83f08, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 6f071a5142f9f554f9e503416b3895dd, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Beber
   audioHint: Es lo que hacemos con agua, leche o jugo cuando tenemos sed.

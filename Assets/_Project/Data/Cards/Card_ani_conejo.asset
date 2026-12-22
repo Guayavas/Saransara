@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 2
   image: {fileID: 21300000, guid: 45a081015783b9346a4393fe13686760, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 255b8757292e4d64eb809da1eec16e56, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Conejo
   audioHint: Tiene orejas largas y se mueve dando saltitos.

@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 3
   minStarLevel: 1
   image: {fileID: 21300000, guid: fa75c2e167b6d5945891957ed3a3173e, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 57d45270dcdd6404e9caf680ea313d3a, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Leche
   audioHint: Es una bebida blanca y nutritiva que tomamos en vaso.

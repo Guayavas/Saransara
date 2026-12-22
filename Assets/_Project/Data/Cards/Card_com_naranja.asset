@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 3
   minStarLevel: 2
   image: {fileID: 21300000, guid: fd006d5d847887f4195519eb70f17c85, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 6367658914627e548b50eaa20bd83677, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Naranja
   audioHint: Es redonda, jugosa y del color que lleva su nombre.

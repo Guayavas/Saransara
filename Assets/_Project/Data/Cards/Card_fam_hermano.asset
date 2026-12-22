@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 0
   minStarLevel: 2
   image: {fileID: 21300000, guid: 60edaf8bd85497a488b3b418a8365b85, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 313f68610b7e48e4db6e20b2da25ee46, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Hermano
   audioHint: "Es un ni\xF1o que vive en tu misma familia."

@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 1
   minStarLevel: 1
   image: {fileID: 21300000, guid: 76c6eaf8d3fa5914f9df544b7bda8461, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 6de15c1f37f909242a842dc158cc63d9, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Pelota
   audioHint: Es redonda, rebota y sirve para lanzar o patear.

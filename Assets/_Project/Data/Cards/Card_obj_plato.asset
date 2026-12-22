@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 1
   minStarLevel: 2
   image: {fileID: 21300000, guid: 6f07618de43a37044b8a7a922acbb245, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 384ddb6dd409bcd4d9da94add37d077e, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Plato
   audioHint: "Ah\xED servimos nuestra comida en la mesa."

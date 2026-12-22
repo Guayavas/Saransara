@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 3
   minStarLevel: 1
   image: {fileID: 21300000, guid: 4125d6ee660b6054b8d755d6990c4256, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 3827f2f8dd291ea48b2800bd2bc9d293, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Galleta
   audioHint: "Es peque\xF1ita, dulce y crujiente para la merienda."

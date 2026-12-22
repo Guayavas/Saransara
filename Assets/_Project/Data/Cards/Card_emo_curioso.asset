@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 5
   minStarLevel: 3
   image: {fileID: 21300000, guid: 0200e8aa6f3caaf40817400b592eb55a, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 2bd74d08537ae524e90cdb5fd1031985, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Curioso
   audioHint: Es tener ganas de mirar, preguntar y descubrir algo nuevo.

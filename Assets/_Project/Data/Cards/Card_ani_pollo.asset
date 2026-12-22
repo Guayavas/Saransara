@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 2
   image: {fileID: 21300000, guid: 95def86dfb4a39b4395ccd13ce1066d0, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: efab960d37ee5ec42b7c87f2aa69a596, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Pollo
   audioHint: "Es un ave peque\xF1ita del corral con plumas suaves."

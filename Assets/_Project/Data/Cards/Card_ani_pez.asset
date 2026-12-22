@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 1
   image: {fileID: 21300000, guid: 52248312d5807d24ba0edd8e97c8cead, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 7f5a6ec2659599341bf1f62963d5d8e9, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Pez
   audioHint: "Tiene aletas y nada todo el d\xEDa bajo el agua."

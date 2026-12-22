@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 1
   minStarLevel: 1
   image: {fileID: 21300000, guid: b33dac9bc8ae7eb49af802f687ab4149, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 9240d626546784e40aa4fc2b991e6bae, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Auto
   audioHint: Tiene cuatro ruedas y nos lleva de viaje por la calle.

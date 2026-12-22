@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 2
   image: {fileID: 21300000, guid: 746e98e3d3fdc044f8b3810f49e98cf7, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 3b1a8e4a53fb032478324eae93aefc7f, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Caminar
   audioHint: Es avanzar paso a paso con calma usando los pies.

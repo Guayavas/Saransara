@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 0
   minStarLevel: 2
   image: {fileID: 21300000, guid: 9fc7109998b9da34590f11a3e9c0e0bd, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 7ed744c220aac4f488d97444c9eb68f8, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: "T\xEDo"
   audioHint: "Es un familiar que es hermano de tu mam\xE1 o de tu pap\xE1."

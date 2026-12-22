@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 5
   minStarLevel: 1
   image: {fileID: 21300000, guid: 190fb986e71f2b24081aa342ffe9ce43, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 7d1f7197c68db3444a3d0acbfce8379e, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Asustado
   audioHint: Es lo que sentimos cuando algo inesperado nos da temor.

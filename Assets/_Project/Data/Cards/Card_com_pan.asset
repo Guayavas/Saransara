@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 3
   minStarLevel: 1
   image: {fileID: 21300000, guid: 1c1fa211a88208b4ca800c5a07d70131, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: bce893915e052a54fb3a701a92de0708, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Pan
   audioHint: Es blandito y sabroso, lo comemos en el desayuno o la merienda.

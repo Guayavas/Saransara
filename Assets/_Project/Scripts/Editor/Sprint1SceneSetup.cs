@@ -140,10 +140,118 @@ namespace HablaConmigo.Editor
             Debug.Log("[HablaConmigo] Auto-verificación Sprint 1 OK.");
         }
 
+        internal const string BootSplashAssetPath = "Assets/_Project/Art/Images/FondoInicio.jpeg";
+
+        internal static Sprite EnsureBootSplashSprite()
+        {
+            var importer = AssetImporter.GetAtPath(BootSplashAssetPath) as TextureImporter;
+            if (importer != null)
+            {
+                bool changed = false;
+                if (importer.textureType != TextureImporterType.Sprite)
+                {
+                    importer.textureType = TextureImporterType.Sprite;
+                    changed = true;
+                }
+                if (importer.mipmapEnabled)
+                {
+                    importer.mipmapEnabled = false;
+                    changed = true;
+                }
+                if (importer.maxTextureSize != 2048)
+                {
+                    importer.maxTextureSize = 2048;
+                    changed = true;
+                }
+                if (changed)
+                {
+                    importer.SaveAndReimport();
+                }
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Sprite>(BootSplashAssetPath);
+        }
+
         internal static void BuildBootScene(QualityProfilesSO quality, SensoryPresetsSO sensory)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreateCamera();
+
+            Sprite splashSprite = EnsureBootSplashSprite();
+            Sprite roundedCard = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/UI/UI_RoundedCard.png");
+
+            var canvas = CreateCanvas("BootCanvas");
+            var bg = CreatePanel("Background", canvas.transform, BgCream);
+            bg.AddComponent<RectMask2D>();
+            Stretch(bg.GetComponent<RectTransform>());
+
+            if (splashSprite != null)
+            {
+                var splashGo = new GameObject("SplashImage", typeof(RectTransform), typeof(Image), typeof(AspectRatioFitter));
+                splashGo.transform.SetParent(bg.transform, false);
+                var splashImg = splashGo.GetComponent<Image>();
+                splashImg.sprite = splashSprite;
+                splashImg.raycastTarget = false;
+                var arf = splashGo.GetComponent<AspectRatioFitter>();
+                arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                arf.aspectRatio = splashSprite.rect.height > 0f
+                    ? splashSprite.rect.width / splashSprite.rect.height
+                    : 16f / 9f;
+                Stretch(splashGo.GetComponent<RectTransform>());
+            }
+
+            var safeGo = new GameObject("SafeAreaRoot", typeof(RectTransform), typeof(SafeAreaFitter));
+            safeGo.transform.SetParent(canvas.transform, false);
+            Stretch(safeGo.GetComponent<RectTransform>());
+
+            // Bottom loading pill with rounded progress slider and percentage readout.
+            var pill = CreatePanel("LoadingPill", safeGo.transform, new Color(0.969f, 0.957f, 0.925f, 0.92f), roundedCard);
+            var pillRt = pill.GetComponent<RectTransform>();
+            pillRt.anchorMin = new Vector2(0.5f, 0f);
+            pillRt.anchorMax = new Vector2(0.5f, 0f);
+            pillRt.pivot = new Vector2(0.5f, 0f);
+            pillRt.anchoredPosition = new Vector2(0f, 26f);
+            pillRt.sizeDelta = new Vector2(680f, 64f);
+
+            var sliderGo = new GameObject("LoadingSlider", typeof(RectTransform), typeof(Slider));
+            sliderGo.transform.SetParent(pill.transform, false);
+            var sRt = sliderGo.GetComponent<RectTransform>();
+            sRt.anchorMin = new Vector2(0f, 0.5f);
+            sRt.anchorMax = new Vector2(1f, 0.5f);
+            sRt.offsetMin = new Vector2(28f, -14f);
+            sRt.offsetMax = new Vector2(-116f, 14f);
+
+            var track = CreatePanel("Track", sliderGo.transform, Hex("#DFD8C8"), roundedCard);
+            Stretch(track.GetComponent<RectTransform>());
+            track.GetComponent<Image>().raycastTarget = false;
+
+            var fillArea = new GameObject("Fill Area", typeof(RectTransform));
+            fillArea.transform.SetParent(sliderGo.transform, false);
+            Stretch(fillArea.GetComponent<RectTransform>());
+
+            var fill = CreatePanel("Fill", fillArea.transform, SuccessGreen, roundedCard);
+            var fillRt = fill.GetComponent<RectTransform>();
+            fillRt.anchorMin = new Vector2(0f, 0f);
+            fillRt.anchorMax = new Vector2(0f, 1f);
+            fillRt.offsetMin = Vector2.zero;
+            fillRt.offsetMax = Vector2.zero;
+            fill.GetComponent<Image>().raycastTarget = false;
+
+            var slider = sliderGo.GetComponent<Slider>();
+            slider.interactable = false;
+            slider.transition = Selectable.Transition.None;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.value = 0f;
+            slider.fillRect = fillRt;
+
+            var pctText = CreateTmpText("LoadingPercentText", pill.transform, "0%", 28f, FontStyles.Bold, TextMain, TextAlignmentOptions.MidlineRight);
+            var pctRt = pctText.rectTransform;
+            pctRt.anchorMin = new Vector2(1f, 0.5f);
+            pctRt.anchorMax = new Vector2(1f, 0.5f);
+            pctRt.pivot = new Vector2(1f, 0.5f);
+            pctRt.anchoredPosition = new Vector2(-24f, 0f);
+            pctRt.sizeDelta = new Vector2(82f, 44f);
 
             var bootGo = new GameObject("AppBootstrap");
             var bootstrap = bootGo.AddComponent<AppBootstrap>();
@@ -151,17 +259,9 @@ namespace HablaConmigo.Editor
             SetObj(so, "qualityProfiles", quality);
             SetObj(so, "sensoryPresets", sensory);
             SetBool(so, "autoLoadProfileSelectOnBoot", true);
+            SetObj(so, "bootProgressSlider", slider);
+            SetObj(so, "bootProgressText", pctText);
             so.ApplyModifiedPropertiesWithoutUndo();
-
-            var canvas = CreateCanvas("BootCanvas");
-            var bg = CreatePanel("Background", canvas.transform, BgCream);
-            Stretch(bg.GetComponent<RectTransform>());
-
-            var title = CreateTmpText("Title", bg.transform, "Habla Conmigo", 72f, FontStyles.Bold, TextMain, TextAlignmentOptions.Center);
-            SetRect(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 36f), new Vector2(900f, 110f));
-
-            var sub = CreateTmpText("LoadingText", bg.transform, "Cargando...", 34f, FontStyles.Normal, TextMuted, TextAlignmentOptions.Center);
-            SetRect(sub.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -44f), new Vector2(600f, 60f));
 
             EditorSceneManager.SaveScene(scene, BootScenePath);
         }

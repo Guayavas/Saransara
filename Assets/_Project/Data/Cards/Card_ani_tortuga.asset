@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 3
   image: {fileID: 21300000, guid: 32c8600d889399947bd9362c5ebd8936, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: c4eef1ce546f61741a32f5fc37316c52, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Tortuga
   audioHint: "Camina muy despacito y lleva su caparaz\xF3n encima."

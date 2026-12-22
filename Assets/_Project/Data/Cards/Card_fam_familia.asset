@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 0
   minStarLevel: 3
   image: {fileID: 21300000, guid: fd9466b455dfc184793032b702d3e3db, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 886ea6af77bfac5469a0c410cd15f072, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Familia
   audioHint: Son todas las personas que se quieren y viven o se cuidan juntas.

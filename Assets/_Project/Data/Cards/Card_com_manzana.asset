@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 3
   minStarLevel: 1
   image: {fileID: 21300000, guid: cbba4ea3447949d4c9e00c959c07a9a7, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 4e638466a7462b54391c285697dfc507, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Manzana
   audioHint: Es una fruta redonda, crujiente y dulce.

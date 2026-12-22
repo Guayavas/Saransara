@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 1
   image: {fileID: 21300000, guid: 1ac2188d4408e4b4591e8363bbadc11b, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: d521016c76358d84f966e9a84b807085, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: "P\xE1jaro"
   audioHint: Tiene plumas y alas para volar por el cielo.

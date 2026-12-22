@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 5
   minStarLevel: 3
   image: {fileID: 21300000, guid: 3368df79715154f429ecff1c8eb29250, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 5a1bc49d0b7756d439aae1a4a4a7237e, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Apenado
   audioHint: "Es sentirse un poquito t\xEDmido o con verg\xFCenza suave."

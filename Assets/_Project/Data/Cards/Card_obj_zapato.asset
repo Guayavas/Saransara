@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 1
   minStarLevel: 1
   image: {fileID: 21300000, guid: 4eb3d9570b6244d458a78ac914a77bfb, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 23651d72e188ac34fbc2736f0c82db57, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Zapato
   audioHint: Nos lo ponemos en los pies antes de salir a caminar.

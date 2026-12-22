@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 1
   image: {fileID: 21300000, guid: 58748cbfdfae5f34cb94eb8c160c0cdf, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 1964ca27dc8abba45b35a43a0fc98b10, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Pato
   audioHint: Tiene pico plano y le encanta nadar en el agua.

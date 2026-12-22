@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 3
   minStarLevel: 1
   image: {fileID: 21300000, guid: 20a52b532e2440e4d84f123ca5aba5fe, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 9d7242a1dce0f8d4389d367cf19a2a96, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: "Pl\xE1tano"
   audioHint: Es una fruta amarilla y alargada que pelamos antes de comer.

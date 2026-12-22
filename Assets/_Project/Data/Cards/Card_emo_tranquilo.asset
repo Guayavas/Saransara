@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 5
   minStarLevel: 2
   image: {fileID: 21300000, guid: 543c7bf2af563b245bfdaa7bf8a30dda, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 8fd6deb5ea58b6c4aba7655f2ac98d86, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Tranquilo
   audioHint: Es sentirse en calma, seguro y respirando despacito.

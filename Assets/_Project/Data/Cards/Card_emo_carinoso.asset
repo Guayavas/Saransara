@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 5
   minStarLevel: 2
   image: {fileID: 21300000, guid: 718bbe91949a6224a92f21e7cccacc7c, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 71442fc715cbce544ae5ae1044fd0e01, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: "Cari\xF1oso"
   audioHint: Es sentir ternura y ganas de dar un abrazo amable.

@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 0
   minStarLevel: 1
   image: {fileID: 21300000, guid: 148b2e73b93c07f4094137e23e47e1ba, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 6358061e90f99db4dbd4b062c88cddc0, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Abuela
   audioHint: "Es la mam\xE1 de tu mam\xE1 o de tu pap\xE1 y da abrazos muy c\xE1lidos."

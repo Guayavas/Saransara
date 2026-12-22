@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 2
   image: {fileID: 21300000, guid: 99a660aee0aa4344da1b1e53ad7c51b3, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: cf7d5a2e9c9fafa4694013fe838f6058, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Cerdo
   audioHint: Es rosado, vive en la granja y tiene la colita enroscada.

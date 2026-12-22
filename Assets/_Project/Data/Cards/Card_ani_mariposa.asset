@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 3
   image: {fileID: 21300000, guid: 848f270c30665664b964b2fdcd5be45c, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: d94a937acc21c664c8f2731baa0c5e46, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Mariposa
   audioHint: Tiene alas de colores y vuela cerca de las flores.

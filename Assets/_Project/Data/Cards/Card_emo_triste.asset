@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 5
   minStarLevel: 1
   image: {fileID: 21300000, guid: d1946e94db140e34b9a1a7bf89cc84be, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: bbe2ee77bf9ac8441b1867a399af08c3, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Triste
   audioHint: "Es lo que sentimos cuando extra\xF1amos algo o nos dan ganas de llorar."

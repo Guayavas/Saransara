@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 3
   image: {fileID: 21300000, guid: 655708ad63d5b2f41afd485aca63b78c, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: a746c68a7a149284da97a4eca3ca2654, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Rana
   audioHint: Es verde, vive cerca del agua y da grandes saltos.

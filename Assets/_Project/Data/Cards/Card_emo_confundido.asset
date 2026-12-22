@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 5
   minStarLevel: 3
   image: {fileID: 21300000, guid: fe039ae614de3ea4ba62d6bd27ec980a, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 08ed0e1a5a6230644b4421f8a2afface, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Confundido
   audioHint: "Es cuando algo no est\xE1 claro y necesitamos una pista m\xE1s."

@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 2
   image: {fileID: 21300000, guid: b41662471f505044499d14a08d0dd6d5, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 44b9c73e28e6c9f40a6d53f0ac9dbc79, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Cerrar
   audioHint: Es juntar de nuevo una puerta, un libro o una caja.

@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 3
   image: {fileID: 21300000, guid: e75d4666653458045b7ce3df8c00301d, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: d5a6d01f896fe394dabb0a2d16288f48, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Pedir
   audioHint: Es decir con palabras cuando necesitamos ayuda o algo.

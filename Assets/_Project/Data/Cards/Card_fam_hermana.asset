@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 0
   minStarLevel: 2
   image: {fileID: 21300000, guid: fce58d1096e3b464c91b5b431f4dee19, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 4a6b7cddd1e0598459caa948ffb86e3d, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Hermana
   audioHint: "Es una ni\xF1a que vive en tu misma familia."

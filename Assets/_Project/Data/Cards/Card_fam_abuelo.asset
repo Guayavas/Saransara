@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 0
   minStarLevel: 1
   image: {fileID: 21300000, guid: 07d4b0a5f76a5ae46a72f7de7ff41834, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 264dd84440104ad4d86b42ed0b236c5c, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Abuelo
   audioHint: "Es el pap\xE1 de tu mam\xE1 o de tu pap\xE1 y cuenta buenas historias."

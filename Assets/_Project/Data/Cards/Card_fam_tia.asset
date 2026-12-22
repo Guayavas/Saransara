@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 0
   minStarLevel: 2
   image: {fileID: 21300000, guid: e341a782aa641a44faf9e586ddc9e5b8, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 8207764ab8d64314284f94c360a86efc, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: "T\xEDa"
   audioHint: "Es una familiar que es hermana de tu mam\xE1 o de tu pap\xE1."

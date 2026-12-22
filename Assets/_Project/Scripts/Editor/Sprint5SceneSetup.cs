@@ -44,6 +44,7 @@ namespace HablaConmigo.Editor
             Sprite roundedCard = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/UI/UI_RoundedCard.png");
 
             BuildCaregiverPanelScene(starFilled, starEmpty, roundedCard, quality, sensory, baseCatalog);
+            Sprint1SceneSetup.BuildBootScene(quality, sensory);
             UpdateBootSceneWithSessionTimer(roundedCard);
             UpdateKidHubWithCaregiverAccess(roundedCard);
             UpdateBuildSettings();
@@ -277,6 +278,16 @@ namespace HablaConmigo.Editor
             {
                 Assert(enabledPaths.Contains(path), $"Falta escena habilitada en Build Settings: {path}");
             }
+
+            // 8. Boot splash asset & progress calculation check.
+            Assert(Sprint1SceneSetup.EnsureBootSplashSprite() != null,
+                $"Falta el sprite de pantalla de inicio en '{Sprint1SceneSetup.BootSplashAssetPath}'.");
+            Assert(Mathf.Approximately(AppBootstrap.ComputeBootProgress(0.45f, 1.6f, 1.6f), 0.5f),
+                "ComputeBootProgress debe limitar por progreso async real.");
+            Assert(Mathf.Approximately(AppBootstrap.ComputeBootProgress(0.9f, 0.8f, 1.6f), 0.5f),
+                "ComputeBootProgress debe avanzar suavemente según duración mínima.");
+            Assert(Mathf.Approximately(AppBootstrap.ComputeBootProgress(0.9f, 1.6f, 1.6f), 1f),
+                "ComputeBootProgress debe llegar a 1.0 al completar.");
 
             Debug.Log("[HablaConmigo] Auto-verificación Sprint 5 OK.");
         }

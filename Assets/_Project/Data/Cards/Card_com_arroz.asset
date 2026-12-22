@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 3
   minStarLevel: 2
   image: {fileID: 21300000, guid: 86db5b0ac6fc82843833434372b882b5, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: b46508584b80a744bb8f85715de3cd04, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Arroz
   audioHint: "Son granitos blancos que acompa\xF1an muchas comidas."

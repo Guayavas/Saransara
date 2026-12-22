@@ -1,7 +1,10 @@
+using System.Collections;
 using HablaConmigo.Data;
 using HablaConmigo.Sync;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace HablaConmigo.Core
 {
@@ -12,6 +15,9 @@ namespace HablaConmigo.Core
         [SerializeField] private QualityProfilesSO qualityProfiles;
         [SerializeField] private SensoryPresetsSO sensoryPresets;
         [SerializeField] private bool autoLoadProfileSelectOnBoot = true;
+        [SerializeField] private Slider bootProgressSlider;
+        [SerializeField] private TextMeshProUGUI bootProgressText;
+        [SerializeField] private float minSplashDisplaySeconds = 1.6f;
 
         public IProgressSyncService SyncService { get; private set; }
         public LocalStorageService Storage { get; private set; }
@@ -47,7 +53,64 @@ namespace HablaConmigo.Core
         {
             if (autoLoadProfileSelectOnBoot && SceneManager.GetActiveScene().name == SceneNames.Boot)
             {
+                StartCoroutine(LoadProfileSelectWithProgress());
+            }
+        }
+
+        public static float ComputeBootProgress(float asyncProgress, float elapsedSeconds, float minDurationSeconds)
+        {
+            float realProgress = Mathf.Clamp01(asyncProgress / 0.9f);
+            float timeProgress = minDurationSeconds > 0f ? Mathf.Clamp01(elapsedSeconds / minDurationSeconds) : 1f;
+            return Mathf.Min(realProgress, timeProgress);
+        }
+
+        private IEnumerator LoadProfileSelectWithProgress()
+        {
+            UpdateBootProgressUI(0f);
+
+            if (!SceneRouter.CanLoad(SceneNames.ProfileSelect))
+            {
+                Debug.LogWarning($"[AppBootstrap] La escena '{SceneNames.ProfileSelect}' no está en Build Settings.");
+                yield break;
+            }
+
+            AsyncOperation op = SceneManager.LoadSceneAsync(SceneNames.ProfileSelect);
+            if (op == null)
+            {
                 SceneRouter.GoToProfileSelect();
+                yield break;
+            }
+
+            op.allowSceneActivation = false;
+            float elapsed = 0f;
+
+            while (elapsed < minSplashDisplaySeconds || op.progress < 0.9f)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float progress = ComputeBootProgress(op.progress, elapsed, minSplashDisplaySeconds);
+                UpdateBootProgressUI(progress);
+                yield return null;
+            }
+
+            UpdateBootProgressUI(1f);
+            yield return new WaitForSecondsRealtime(0.12f);
+
+            // Clear scene-local UI references before transitioning away from 00_Boot.
+            bootProgressSlider = null;
+            bootProgressText = null;
+            op.allowSceneActivation = true;
+        }
+
+        private void UpdateBootProgressUI(float progress01)
+        {
+            float clamped = Mathf.Clamp01(progress01);
+            if (bootProgressSlider != null)
+            {
+                bootProgressSlider.value = clamped;
+            }
+            if (bootProgressText != null)
+            {
+                bootProgressText.text = $"{Mathf.RoundToInt(clamped * 100f)}%";
             }
         }
 

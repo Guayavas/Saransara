@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 1
   image: {fileID: 21300000, guid: 7e68aa736698b204b8c06a22061a724e, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 2480a77ff388b4c4e9ab3b4d4c8874f6, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Gato
   audioHint: "Es suave, \xE1gil y le gusta dormir en lugares calentitos."

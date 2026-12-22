@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 3
   image: {fileID: 21300000, guid: 7302e3d71370e2d469b18282df2b0f75, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 64bc00331c76b3d4fba2dc9fdf8f1a95, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Ayudar
   audioHint: "Es acompa\xF1ar y colaborar con alguien que lo necesita."

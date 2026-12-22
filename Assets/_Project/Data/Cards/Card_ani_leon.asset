@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 2
   image: {fileID: 21300000, guid: 84e5693cc2476524f972e25648a7aaaa, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 86b62eb9e70bf5347952ecb4363c9e64, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: "Le\xF3n"
   audioHint: Tiene una gran melena y vive en la sabana.

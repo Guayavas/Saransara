@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 2
   image: {fileID: 21300000, guid: 5f2bdc3b1a777ad4e86d4a7a94df262c, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: a9b806f8a7e232648874cd412e3195be, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Correr
   audioHint: "Es mover las piernas r\xE1pido para llegar antes."

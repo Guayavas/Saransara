@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 3
   image: {fileID: 21300000, guid: 6acfe52c5a81e534fa3e7fd5add9e617, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 0b126eedd5024384599da72c5d6a16aa, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Dibujar
   audioHint: "Es crear l\xEDneas y figuras con l\xE1pices o crayones en papel."

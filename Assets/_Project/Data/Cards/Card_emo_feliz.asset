@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 5
   minStarLevel: 1
   image: {fileID: 21300000, guid: ad4d41f49def09742aabaabd518818e6, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 8236a45e98bc298459f709618d610af0, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Feliz
   audioHint: "Es lo que sentimos cuando algo bonito nos hace sonre\xEDr."

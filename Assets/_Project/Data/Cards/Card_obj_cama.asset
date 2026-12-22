@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 1
   minStarLevel: 1
   image: {fileID: 21300000, guid: 1b7c20a60ae00434099a17d1f5e1148f, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 6c9d4c3e32af9e54386bb0ff2dc551ff, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Cama
   audioHint: "Es suave y nos acostamos ah\xED cuando toca dormir."

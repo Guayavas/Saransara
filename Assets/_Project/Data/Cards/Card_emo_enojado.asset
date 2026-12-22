@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 5
   minStarLevel: 1
   image: {fileID: 21300000, guid: 1faf92a9c5a161e44b3f3e180444de6b, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: a5325e5d4686c2346b89672653f3a474, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Enojado
   audioHint: "Es lo que sentimos cuando algo no nos gusta y fruncimos el ce\xF1o."

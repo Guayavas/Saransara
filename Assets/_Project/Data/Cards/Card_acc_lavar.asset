@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 2
   image: {fileID: 21300000, guid: aa578045abecf5c45ab096ad528ad084, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 064b82399627c604485fac8e6f885651, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Lavar
   audioHint: "Es limpiar las manos o la cara con agua y jab\xF3n."

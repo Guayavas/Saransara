@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 1
   image: {fileID: 21300000, guid: ca1b4f72c76177e489f9aeade1244f67, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: e1327718791504d45945ed9f460fa229, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Vaca
   audioHint: Vive en el campo y nos da la leche.

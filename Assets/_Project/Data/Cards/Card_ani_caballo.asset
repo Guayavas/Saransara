@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 2
   image: {fileID: 21300000, guid: 4ef876acff64796479b2bf9a28b9d7b7, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 4f0ab85c9d383364dacd8ef3567166d2, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Caballo
   audioHint: "Es grande, fuerte y corre muy r\xE1pido por el campo."

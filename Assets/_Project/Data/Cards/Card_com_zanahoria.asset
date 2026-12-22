@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 3
   minStarLevel: 3
   image: {fileID: 21300000, guid: a493f779005c15844ad492f36719af3e, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 3d2e847be2571284389c00f0cccb796d, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Zanahoria
   audioHint: Es alargada, crujiente y de color naranja.

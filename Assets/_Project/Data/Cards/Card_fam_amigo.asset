@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 0
   minStarLevel: 2
   image: {fileID: 21300000, guid: 6ca6311ba51342548b965b1ec5eae625, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 75fad1e2f3075444b85a2d9bf8fddb3e, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Amigo
   audioHint: Es una persona con la que te gusta jugar y compartir.

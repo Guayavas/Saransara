@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 3
   minStarLevel: 2
   image: {fileID: 21300000, guid: 9d881bc0da913634cb8bc50eb6866dad, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: c1842903adf4448479674886dd1a72bc, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Huevo
   audioHint: "Tiene c\xE1scara dura por fuera y se cocina en el desayuno."

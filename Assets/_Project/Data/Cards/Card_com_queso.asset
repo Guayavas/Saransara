@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 3
   minStarLevel: 2
   image: {fileID: 21300000, guid: 210f91b97f9a84a4ca8e247c8d1dede0, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: c78d5b5c04c0fa14bbd4f2daecba51a3, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Queso
   audioHint: "Est\xE1 hecho de leche y combina muy bien con el pan."

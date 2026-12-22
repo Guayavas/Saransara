@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 1
   image: {fileID: 21300000, guid: 16988d7f39cb47146b1a7c560fbcba1c, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 5a20a03220437c246abc09a6a9757c6a, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Dar
   audioHint: "Es entregar algo con cari\xF1o en la mano de otra persona."

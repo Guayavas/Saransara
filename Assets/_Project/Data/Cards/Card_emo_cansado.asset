@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 5
   minStarLevel: 2
   image: {fileID: 21300000, guid: d4524835d9e8926428ec513873ea64c5, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 5fb4fc4cfa293834ebd06778d18f9743, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Cansado
   audioHint: Es lo que sentimos cuando jugamos mucho y queremos descansar.

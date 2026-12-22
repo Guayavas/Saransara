@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 5
   minStarLevel: 3
   image: {fileID: 21300000, guid: ac0a905afdeb95845a5d32fe4a2dfb76, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 48f99a974a302e949ac7952fcee84451, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Aburrido
   audioHint: "Es sentir que no sabemos qu\xE9 hacer todav\xEDa."

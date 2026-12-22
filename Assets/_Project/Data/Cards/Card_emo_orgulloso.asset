@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 5
   minStarLevel: 3
   image: {fileID: 21300000, guid: d08d2b42063d06c4aaaf402dc4cd6702, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 7e01d5ae08a494e43aa053e5bd714a57, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Orgulloso
   audioHint: Es sentirse muy contento por algo que lograste hacer.

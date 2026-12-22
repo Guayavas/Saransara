@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 0
   minStarLevel: 1
   image: {fileID: 21300000, guid: 9b3974cc37503254c8c84cbad7b390ba, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: d7617a506ee405f438fa6eba81615e6b, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: "Beb\xE9"
   audioHint: "Es el m\xE1s peque\xF1ito de la casa y necesita muchos mimos."

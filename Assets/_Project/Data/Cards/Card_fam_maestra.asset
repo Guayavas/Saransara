@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 0
   minStarLevel: 3
   image: {fileID: 21300000, guid: c609f3ab8aca74f4b8469263d757a392, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: a78a1a645b43b7e4ba8efa86cbf4b2e8, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Maestra
   audioHint: "Es la persona que te ense\xF1a cosas nuevas en la escuela."

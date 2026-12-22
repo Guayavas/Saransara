@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 2
   minStarLevel: 2
   image: {fileID: 21300000, guid: 20c2949b223c82b4bb26ee7901912a6c, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: da6ab1f1d39164d4daf033b048c0c50f, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Oso
   audioHint: Es grande y peludo, y le gusta mucho la miel.

@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 1
   image: {fileID: 21300000, guid: 38a9671d808dbb646bdb361a4be00bd2, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 9bcc3b1ff28b85c438a27506af91a402, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Comer
   audioHint: Es lo que hacemos con los alimentos cuando tenemos hambre.

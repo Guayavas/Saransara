@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 3
   minStarLevel: 3
   image: {fileID: 21300000, guid: 0c3d90e5bb6d9224e9d5e29838a09b28, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 7237cc45c785fa14da9c2a0e542e49b8, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Fresa
   audioHint: "Es una fruta roja peque\xF1ita con semillitas por fuera."

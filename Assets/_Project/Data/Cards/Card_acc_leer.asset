@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 3
   image: {fileID: 21300000, guid: c13ab1bb0cdbb874c9648ab20893291d, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: fa888a1bd4fe72449bdc01ee7fcd71d2, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Leer
   audioHint: Es mirar las letras y los dibujos de un libro o cuento.

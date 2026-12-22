@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 1
   image: {fileID: 21300000, guid: 42004398eb91d3f45bf1cd4a6d9e0c7d, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 982cc995052854848a19f5f087bcfad5, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Abrir
   audioHint: Es mover una puerta o una caja para ver lo que hay dentro.

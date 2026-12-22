@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 4
   minStarLevel: 1
   image: {fileID: 21300000, guid: c5a51ab00ba477e4b83bce687bf6edeb, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: 6b08a0ad2c9142f429f0d38e076f339f, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Jugar
   audioHint: Es divertirse con bloques, pelotas o con amigos.

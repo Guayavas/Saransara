@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 3
   minStarLevel: 3
   image: {fileID: 21300000, guid: 33ef13f7d0e49af44987d88d95cd323b, type: 3}
-  voiceClip: {fileID: 0}
+  voiceClip: {fileID: 8300000, guid: cc177811b19272441a3dd91d743d9cc7, type: 3}
   clueAudioClip: {fileID: 0}
   ttsText: Helado
   audioHint: "Es muy fr\xEDo y dulce, ideal para un d\xEDa caluroso."
