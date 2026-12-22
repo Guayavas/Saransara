@@ -27,7 +27,7 @@
 - Múltiples **Perfiles Locales de Niño** (ej. hermanos con distinto nivel de estrellas).
 - **Elenco de 3 Personajes 3D Low-Poly** (Perrito protagonista + Niño + Niña) con esqueleto/animaciones compartidas y caras 2D intercambiables.
 - **4 Actividades Nucleares:**
-  1. *Tarjetas Vivas* (80–100 tarjetas base con voces pre-generadas en lote + tarjetas ilimitadas personalizadas por la familia).
+  1. *Tarjetas Vivas* (80–100 tarjetas base con voces pre-generadas en lote + tarjetas ilimitadas personalizadas por la familia), con dos modos: **Explorar (libre)** y **Jugar/Encontrar (escalable por estrellas)**.
   2. *La Caja Mágica / Huevo Sorpresa* (causa-efecto y pistas auditivas).
   3. *Arma la Acción* (teatro de frases por casillas escalable de `★` a `★★★`).
   4. *Cuentos de Aventura Cotidiana* (2 cuentos piloto interactivos en 2.5D estilo *Paper Mario*).
@@ -69,7 +69,9 @@
 | **★★★ (3 Estrellas)** *Aventurero* | Conecta palabras sueltas (ej. 5 años), inicio de frases. **Arrastre, selección múltiple y orden secuencial (1º, 2º, 3º).** | **Más opciones y casillas**. *Arma la Acción:* 3–4 casillas (sumando *Dónde* o *Cómo se siente*) y combinaciones graciosas. *Cuentos:* armar una frase corta o completar 2 pasos/conteo sencillo para avanzar. |
 
 ### Detalle de las 4 Actividades Nucleares
-1. **Tarjetas Vivas (Vocabulario + Emociones + Familia):** 80–100 tarjetas base divididas en categorías (*Familia, Objetos, Animales, Comida, Acciones, Emociones*) + todas las tarjetas locales creadas por los cuidadores. Permite tocar para escuchar y repetir libremente.
+1. **Tarjetas Vivas (Vocabulario + Emociones + Familia):** 80–100 tarjetas base divididas en categorías (*Familia, Objetos, Animales, Comida, Acciones, Emociones*) + todas las tarjetas locales creadas por los cuidadores. Ofrece dos modos claros:
+   - **Explorar (libre):** navegar por categorías y tocar tarjetas (imagen + palabra escrita debajo) para escuchar voz y practicar libremente.
+   - **Jugar / Encontrar (escalable por estrellas):** desafíos progresivos (`★`: escuchar y elegir entre 2 tarjetas con imagen y palabra; `★★`: escuchar y elegir entre 3 solo imagen; `★★★`: alternar entre 4 figuras o modo inverso figura → 3 palabras con apoyo auditivo) con error amable.
 2. **La Caja Mágica / El Huevo Sorpresa:** Objeto 3D central que se agita suavemente emitiendo una pista sonora o voz familiar. Al resolver/tocar, se abre con una revelación divertida (objeto 3D o foto familiar + confeti suave + pronunciación clara).
 3. **Arma la Acción (Teatro de Frases):** El niño llena las casillas según su nivel de estrellas (ej. `[Perrito] + [Come] + [Manzana]` o `[Niña] + [Patea] + [Pelota]`). El personaje 3D representa la acción en el escenario mientras el narrador dice la frase completa. Si hace combinaciones graciosas (ej. `[Perrito] + [Duerme] + [Pelota]`), ejecuta una reacción cómica tierna.
 4. **Cuentos de Aventura Cotidiana (2.5D estilo *Paper Mario*):** Historias sociales cortas de 5–6 escenas interactivas con humor suave cotidiano (caídas graciosas, pequeños imprevistos) que enseñan emociones y resolución de problemas:
@@ -167,3 +169,18 @@ Assets/
         └── UI/              # Botones con cooldown, DragOrTapSlot, Accesibilidad
 Tools/
 └── generate_tts_cards.py    # Script Python (edge-tts) para generar lote de .ogg desde CSV
+```
+
+### Notas de Alcance para Sprint 5 (Personalización y Zona Cuidador)
+- En *La Caja Mágica* (`★★` y `★★★`), las **tarjetas base curadas** (`magic_box_quiz = true` en `Tools/cards_base.csv`, solo sonidos cotidianos reconocibles) usan su `<id>_clue.ogg`/`.mp3` suavizado (con respaldo temporal hablado de `audioHint` mientras no exista el archivo).
+- Las tarjetas de categoría **`Familia`** y las **personalizadas** entran a `★★` y `★★★` **únicamente** si tienen foto + audio real grabado (`clueAudioClip`); si solo tienen foto, siguen visibles en *Tarjetas Vivas* pero nunca salen como adivinanza en *La Caja Mágica*.
+- El cambio de **modo sensorial** (*Dinámico / Equilibrado / Calma Total*) vivirá en la **configuración del perfil / Zona Cuidador**.
+
+---
+
+## Fase 2 / Sprint Opcional: Personalización Visual del Elenco
+
+> **Estado:** Solo documentado (NO implementar en el MVP v1.0).
+
+- Los modelos 3D (`nino`, `nina`, `perrito`) ya separan materiales lógicos (`skin`, `hair`, `clothes`, `pants`, `shoes`), permitiendo a futuro variar tonos de piel, cabello y color de ropa en runtime con `MaterialPropertyBlock` sin duplicar prefabs.
+- En una fase posterior se podrá evaluar cambio de prendas/accesorios sin afectar el flujo del MVP.
