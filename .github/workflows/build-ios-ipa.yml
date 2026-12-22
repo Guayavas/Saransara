@@ -1,0 +1,56 @@
+name: Build iOS Unsigned IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Tag del Release donde subiste ios-build.zip'
+        required: true
+        default: 'ios-build'
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Descargar proyecto Xcode desde GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ github.event.inputs.release_tag }}" \
+            --repo "${{ github.repository }}" \
+            --pattern "*.zip" \
+            --dir ./xcode_zip
+          unzip -q ./xcode_zip/*.zip -d ./xcode_project
+
+      - name: Compilar proyecto Unity iOS sin firma
+        run: |
+          PROJ_PATH=$(find ./xcode_project -name "Unity-iPhone.xcodeproj" | head -n 1)
+          PROJ_DIR=$(dirname "$PROJ_PATH")
+          echo "Proyecto encontrado en: $PROJ_DIR"
+          find "$PROJ_DIR" -name "*.sh" -exec chmod +x {} +
+          cd "$PROJ_DIR"
+          xcodebuild archive \
+            -project Unity-iPhone.xcodeproj \
+            -scheme Unity-iPhone \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "$GITHUB_WORKSPACE/HablaConmigo.xcarchive" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Empaquetar .ipa sin firmar
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/ipa_out/Payload"
+          cp -r "$GITHUB_WORKSPACE/HablaConmigo.xcarchive/Products/Applications/"*.app "$GITHUB_WORKSPACE/ipa_out/Payload/"
+          cd "$GITHUB_WORKSPACE/ipa_out"
+          zip -qr HablaConmigo-unsigned.ipa Payload
+
+      - name: Subir .ipa para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: HablaConmigo-iOS-IPA
+          path: ipa_out/HablaConmigo-unsigned.ipa
+          retention-days: 7
