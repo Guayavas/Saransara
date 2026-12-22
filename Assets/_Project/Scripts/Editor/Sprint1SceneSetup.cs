@@ -570,7 +570,7 @@ namespace HablaConmigo.Editor
             return root;
         }
 
-        private static ParentalGateController BuildParentalGateOverlay(Transform parent)
+        internal static ParentalGateController BuildParentalGateOverlay(Transform parent)
         {
             var overlay = CreatePanel("ParentalGateOverlay", parent, BackdropDim);
             Stretch(overlay.GetComponent<RectTransform>());
@@ -736,7 +736,7 @@ namespace HablaConmigo.Editor
             return controller;
         }
 
-        private static GameObject CreateModalCard(string name, Transform parent, string titleText, Vector2 size)
+        internal static GameObject CreateModalCard(string name, Transform parent, string titleText, Vector2 size)
         {
             var card = CreatePanel(name, parent, BgCream);
             SetRect(card.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
@@ -777,7 +777,7 @@ namespace HablaConmigo.Editor
             EditorBuildSettings.scenes = ordered.ToArray();
         }
 
-        private static void CreateCamera()
+        internal static void CreateCamera()
         {
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";

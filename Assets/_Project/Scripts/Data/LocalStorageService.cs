@@ -81,6 +81,94 @@ namespace HablaConmigo.Data
             SaveJson(ActivityProgressPath, data ?? new ActivityProgressStoreData());
         }
 
+        public CustomCardsStoreData LoadCustomCards(string profileId)
+        {
+            if (string.IsNullOrWhiteSpace(profileId)) return new CustomCardsStoreData();
+            var data = LoadJson<CustomCardsStoreData>(GetCustomCardsPath(profileId));
+            if (data.cards == null)
+            {
+                data.cards = new List<CustomCardRecord>();
+            }
+            return data;
+        }
+
+        public void SaveCustomCards(string profileId, CustomCardsStoreData data)
+        {
+            if (string.IsNullOrWhiteSpace(profileId)) return;
+            SaveJson(GetCustomCardsPath(profileId), data ?? new CustomCardsStoreData());
+        }
+
+        public CaregiverNotesStoreData LoadCaregiverNotes(string profileId)
+        {
+            if (string.IsNullOrWhiteSpace(profileId)) return new CaregiverNotesStoreData();
+            var data = LoadJson<CaregiverNotesStoreData>(GetCaregiverNotesPath(profileId));
+            if (data.notes == null)
+            {
+                data.notes = new List<CaregiverNoteEntry>();
+            }
+            return data;
+        }
+
+        public void SaveCaregiverNotes(string profileId, CaregiverNotesStoreData data)
+        {
+            if (string.IsNullOrWhiteSpace(profileId)) return;
+            SaveJson(GetCaregiverNotesPath(profileId), data ?? new CaregiverNotesStoreData());
+        }
+
+        public void DeleteProfileAssociatedData(string profileId)
+        {
+            if (string.IsNullOrWhiteSpace(profileId)) return;
+
+            TryDeleteFile(GetCustomCardsPath(profileId));
+            TryDeleteFile(GetCaregiverNotesPath(profileId));
+
+            ActivityProgressStoreData progress = LoadActivityProgress();
+            if (progress.attempts != null && progress.attempts.Count > 0)
+            {
+                int removed = progress.attempts.RemoveAll(a => a != null && a.profileId == profileId);
+                if (removed > 0)
+                {
+                    SaveActivityProgress(progress);
+                }
+            }
+        }
+
+        public static string SanitizeFileToken(string rawId)
+        {
+            if (string.IsNullOrWhiteSpace(rawId)) return "default";
+            var sb = new StringBuilder(rawId.Length);
+            for (int i = 0; i < rawId.Length; i++)
+            {
+                char c = rawId[i];
+                if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-')
+                {
+                    sb.Append(c);
+                }
+            }
+            return sb.Length > 0 ? sb.ToString() : "default";
+        }
+
+        private string GetCustomCardsPath(string profileId) =>
+            Path.Combine(DataDirectory, $"custom_cards_{SanitizeFileToken(profileId)}.json");
+
+        private string GetCaregiverNotesPath(string profileId) =>
+            Path.Combine(DataDirectory, $"caregiver_notes_{SanitizeFileToken(profileId)}.json");
+
+        private static void TryDeleteFile(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[LocalStorageService] No se pudo borrar '{path}': {ex.Message}");
+            }
+        }
+
         private static T LoadJson<T>(string path) where T : class, new()
         {
             if (!File.Exists(path))

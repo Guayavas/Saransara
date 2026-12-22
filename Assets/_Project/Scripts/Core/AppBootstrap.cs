@@ -34,7 +34,13 @@ namespace HablaConmigo.Core
             EnforceLandscape();
             Storage = new LocalStorageService();
             SyncService = new NoOpSyncService();
-            ApplyQuality(QualityProfilesSO.DetectDefaultTier(SystemInfo.systemMemorySize));
+
+            ParentalConfigData cfg = Storage.LoadParentalConfig();
+            GraphicQualityTier initialTier = cfg != null && cfg.hasQualityOverride
+                ? cfg.qualityTier
+                : QualityProfilesSO.DetectDefaultTier(SystemInfo.systemMemorySize);
+            ApplyQuality(initialTier);
+            SessionTimer.EnsureInstance();
         }
 
         private void Start()
@@ -69,7 +75,18 @@ namespace HablaConmigo.Core
             ActiveQualityProfile = profile;
             Application.targetFrameRate = profile.targetFrameRate;
             QualitySettings.antiAliasing = profile.msaaSamples;
-            // shortcut: URP renderScale and soft shadow toggle are not applied yet, wire UniversalRenderPipelineAsset once URP Mobile is installed.
+            QualitySettings.shadows = profile.enableSoftShadows ? ShadowQuality.All : ShadowQuality.Disable;
+            // shortcut: URP renderScale toggle is not applied yet, wire UniversalRenderPipelineAsset once URP Mobile is installed.
+        }
+
+        public void SaveAndApplyQuality(GraphicQualityTier tier)
+        {
+            ApplyQuality(tier);
+            if (Storage == null) return;
+            ParentalConfigData cfg = Storage.LoadParentalConfig();
+            cfg.hasQualityOverride = true;
+            cfg.qualityTier = tier;
+            Storage.SaveParentalConfig(cfg);
         }
 
         private static void EnforceLandscape()

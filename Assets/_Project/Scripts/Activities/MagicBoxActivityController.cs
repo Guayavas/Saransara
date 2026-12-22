@@ -71,6 +71,8 @@ namespace HablaConmigo.Activities
         private int _activeOptionCount;
         private Vector2 _lastOptionsGridSize = Vector2.zero;
         private readonly HashSet<string> _usedTargetsInRound = new HashSet<string>();
+        private readonly List<WordCardSO> _customCards = new List<WordCardSO>();
+        private HashSet<string> _replacedBaseCardIds = new HashSet<string>();
 
         public static int GetOptionCountForLevel(StarLevel level) => level switch
         {
@@ -103,6 +105,7 @@ namespace HablaConmigo.Activities
             _logger = new ActivitySessionLogger(_storage);
             _activeProfile = ActivityProfileHelper.ResolveActiveProfile(_storage);
             _activePreset = ActivityProfileHelper.ResolveSensoryPreset(_activeProfile.sensoryMode, fallbackSensoryPresets);
+            _customCards.AddRange(MediaFileManager.LoadCustomWordCards(_storage, _activeProfile.id, out _replacedBaseCardIds));
 
             AudioManager.EnsureInstance().ApplySensoryPreset(_activePreset);
 
@@ -125,6 +128,11 @@ namespace HablaConmigo.Activities
             if (levelLabel != null) levelLabel.text = ProfileCardView.FormatStarLabel(_activeProfile.starLevel);
 
             RestartRound();
+        }
+
+        private void OnDestroy()
+        {
+            MediaFileManager.DestroyRuntimeWordCards(_customCards);
         }
 
         private void LateUpdate()
@@ -309,7 +317,8 @@ namespace HablaConmigo.Activities
                 magicBoxProp.StartHintWiggle();
             }
 
-            List<WordCardSO> allCards = cardCatalog != null ? cardCatalog.GetAllValid() : new List<WordCardSO>();
+            List<WordCardSO> baseAll = cardCatalog != null ? cardCatalog.GetAllValid() : null;
+            List<WordCardSO> allCards = MediaFileManager.MergeWithBaseCards(baseAll, _customCards, _replacedBaseCardIds);
             if (allCards.Count == 0)
             {
                 if (optionsPanelRoot != null) optionsPanelRoot.SetActive(false);

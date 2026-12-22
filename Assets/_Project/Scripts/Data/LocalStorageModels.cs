@@ -12,6 +12,7 @@ namespace HablaConmigo.Data
         public StarLevel starLevel = StarLevel.OneStar;
         public SensoryMode sensoryMode = SensoryMode.Dinamico;
         public string selectedCharacterId = "perrito";
+        public int sessionLimitMinutes = 0; // 0 = Desactivado (allowed: 0, 10, 15, 20, 30)
         public string createdAtUtc;
     }
 
@@ -38,6 +39,8 @@ namespace HablaConmigo.Data
         public string answer1Hash = string.Empty;
         public string question2 = DefaultQuestion2;
         public string answer2Hash = string.Empty;
+        public bool hasQualityOverride;
+        public GraphicQualityTier qualityTier = GraphicQualityTier.Medio;
     }
 
     [Serializable]
@@ -57,5 +60,43 @@ namespace HablaConmigo.Data
     {
         public int schemaVersion = 1;
         public List<ActivityAttemptEntry> attempts = new List<ActivityAttemptEntry>();
+    }
+
+    [Serializable]
+    public class CustomCardRecord
+    {
+        public string id;
+        public string profileId;
+        public string displayWord;
+        public WordCategory category = WordCategory.Familia;
+        public string imageFileName = string.Empty;
+        public string voiceAudioFileName = string.Empty;
+        public string clueAudioFileName = string.Empty;
+        public string replacesBaseCardId = string.Empty;
+        public string createdAtUtc;
+        public string updatedAtUtc;
+    }
+
+    [Serializable]
+    public class CustomCardsStoreData
+    {
+        public int schemaVersion = 1;
+        public List<CustomCardRecord> cards = new List<CustomCardRecord>();
+    }
+
+    [Serializable]
+    public class CaregiverNoteEntry
+    {
+        public string id;
+        public string profileId;
+        public string text;
+        public string createdAtUtc;
+    }
+
+    [Serializable]
+    public class CaregiverNotesStoreData
+    {
+        public int schemaVersion = 1;
+        public List<CaregiverNoteEntry> notes = new List<CaregiverNoteEntry>();
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using HablaConmigo.Audio;
+using HablaConmigo.Caregiver;
 using HablaConmigo.Characters;
 using HablaConmigo.Core;
 using HablaConmigo.Data;
@@ -24,6 +25,8 @@ namespace HablaConmigo.UI
         [SerializeField] private TextMeshProUGUI profileLevelText;
         [SerializeField] private CooldownButton sensoryModeButton;
         [SerializeField] private TextMeshProUGUI sensoryModeButtonLabel;
+        [SerializeField] private CooldownButton caregiverZoneButton;
+        [SerializeField] private ParentalGateController parentalGate;
 
         [Header("Stage & Cast")]
         [SerializeField] private CharacterPresenter characterPresenter;
@@ -72,6 +75,7 @@ namespace HablaConmigo.UI
             ApplyCurrentSensoryMode();
             SelectCharacterById(_activeProfile.selectedCharacterId, false);
             BuildActivityTiles();
+            SessionTimer.EnsureInstance().ConfigureForProfile(_activeProfile, false);
         }
 
         private void Update()
@@ -128,6 +132,28 @@ namespace HablaConmigo.UI
                 sensoryModeButton.onClick.RemoveAllListeners();
                 sensoryModeButton.onClick.AddListener(CycleSensoryMode);
             }
+
+            if (parentalGate != null)
+            {
+                parentalGate.Initialize(_storage, null);
+            }
+
+            if (caregiverZoneButton != null)
+            {
+                caregiverZoneButton.onClick.RemoveAllListeners();
+                caregiverZoneButton.onClick.AddListener(OpenCaregiverZone);
+            }
+        }
+
+        private void OpenCaregiverZone()
+        {
+            if (parentalGate == null)
+            {
+                ShowToast("Zona Cuidador no disponible.");
+                return;
+            }
+
+            parentalGate.OpenForAction(() => SceneRouter.GoToCaregiverPanel(SceneNames.KidHub));
         }
 
         private void BindCharacterSelector()

@@ -115,6 +115,7 @@ namespace HablaConmigo.UI
         {
             if (parentalGate != null)
             {
+                SceneRouter.SetCaregiverReturnScene(SceneNames.ProfileSelect);
                 parentalGate.Open();
             }
         }
@@ -261,6 +262,10 @@ namespace HablaConmigo.UI
 
             string deletedName = target.displayName;
             _profilesStore.profiles.Remove(target);
+
+            // Cleanly remove profile-scoped local photos, audio recordings, custom cards, notes and progress.
+            new MediaFileManager(_storage.DataDirectory).DeleteProfileMedia(deletedId);
+            _storage.DeleteProfileAssociatedData(deletedId);
 
             ChildProfileData nextProfile = _profilesStore.profiles.Count > 0 ? _profilesStore.profiles[0] : null;
             if (_profilesStore.lastSelectedProfileId == deletedId)

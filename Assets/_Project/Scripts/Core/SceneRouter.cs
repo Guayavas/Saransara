@@ -5,6 +5,13 @@ namespace HablaConmigo.Core
 {
     public static class SceneRouter
     {
+        public static string CaregiverReturnScene { get; private set; } = SceneNames.ProfileSelect;
+
+        public static void SetCaregiverReturnScene(string sceneName)
+        {
+            CaregiverReturnScene = string.IsNullOrWhiteSpace(sceneName) ? SceneNames.ProfileSelect : sceneName;
+        }
+
         public static bool CanLoad(string sceneName)
         {
             return !string.IsNullOrWhiteSpace(sceneName) && Application.CanStreamedLevelBeLoaded(sceneName);
@@ -29,5 +36,20 @@ namespace HablaConmigo.Core
         public static bool GoToActivityBuildAction() => TryLoad(SceneNames.ActivityBuildAction);
         public static bool GoToActivityStories() => TryLoad(SceneNames.ActivityStories);
         public static bool GoToCaregiverPanel() => TryLoad(SceneNames.CaregiverPanel);
+
+        public static bool GoToCaregiverPanel(string returnScene)
+        {
+            SetCaregiverReturnScene(returnScene);
+            return TryLoad(SceneNames.CaregiverPanel);
+        }
+
+        public static bool ReturnFromCaregiverPanel()
+        {
+            if (!string.IsNullOrWhiteSpace(CaregiverReturnScene) && CanLoad(CaregiverReturnScene))
+            {
+                return TryLoad(CaregiverReturnScene);
+            }
+            return GoToProfileSelect();
+        }
     }
 }

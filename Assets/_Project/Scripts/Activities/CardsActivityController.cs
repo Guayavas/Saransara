@@ -70,6 +70,8 @@ namespace HablaConmigo.Activities
         [SerializeField] private SensoryPresetsSO fallbackSensoryPresets;
 
         private readonly List<WordCardSO> _categoryCards = new List<WordCardSO>();
+        private readonly List<WordCardSO> _customCards = new List<WordCardSO>();
+        private HashSet<string> _replacedBaseCardIds = new HashSet<string>();
         private LocalStorageService _storage;
         private ActivitySessionLogger _logger;
         private ChildProfileData _activeProfile;
@@ -99,6 +101,7 @@ namespace HablaConmigo.Activities
             _logger = new ActivitySessionLogger(_storage);
             _activeProfile = ActivityProfileHelper.ResolveActiveProfile(_storage);
             _activePreset = ActivityProfileHelper.ResolveSensoryPreset(_activeProfile.sensoryMode, fallbackSensoryPresets);
+            _customCards.AddRange(MediaFileManager.LoadCustomWordCards(_storage, _activeProfile.id, out _replacedBaseCardIds));
 
             AudioManager audio = AudioManager.EnsureInstance();
             audio.ApplySensoryPreset(_activePreset);
@@ -119,6 +122,11 @@ namespace HablaConmigo.Activities
         private void OnDisable()
         {
             CancelPendingRoundAdvance();
+        }
+
+        private void OnDestroy()
+        {
+            MediaFileManager.DestroyRuntimeWordCards(_customCards);
         }
 
         private void ApplySensoryVisuals()
@@ -276,10 +284,8 @@ namespace HablaConmigo.Activities
             _lastHighlightedExploreSlot = null;
 
             _categoryCards.Clear();
-            if (cardCatalog != null)
-            {
-                _categoryCards.AddRange(cardCatalog.GetByCategory(category));
-            }
+            List<WordCardSO> baseCat = cardCatalog != null ? cardCatalog.GetByCategory(category) : null;
+            _categoryCards.AddRange(MediaFileManager.MergeWithBaseCards(baseCat, _customCards, _replacedBaseCardIds, category));
 
             UpdateCategoryButtonsVisuals();
 
@@ -432,7 +438,7 @@ namespace HablaConmigo.Activities
 
             List<WordCardSO> pool = _categoryCards.Count >= 2
                 ? _categoryCards
-                : (cardCatalog != null ? cardCatalog.GetAllValid() : new List<WordCardSO>());
+                : GetAllCombinedCards();
 
             if (pool.Count == 0)
             {
@@ -613,9 +619,9 @@ namespace HablaConmigo.Activities
             }
 
             AddDistractors(result, usedIds, primaryPool, count);
-            if (result.Count < count && cardCatalog != null)
+            if (result.Count < count)
             {
-                AddDistractors(result, usedIds, cardCatalog.GetAllValid(), count);
+                AddDistractors(result, usedIds, GetAllCombinedCards(), count);
             }
 
             // Fisher-Yates shuffle.
@@ -647,6 +653,12 @@ namespace HablaConmigo.Activities
                     usedIds.Add(c.id);
                 }
             }
+        }
+
+        private List<WordCardSO> GetAllCombinedCards()
+        {
+            List<WordCardSO> baseAll = cardCatalog != null ? cardCatalog.GetAllValid() : null;
+            return MediaFileManager.MergeWithBaseCards(baseAll, _customCards, _replacedBaseCardIds);
         }
 
         private void SetSpeech(string message)

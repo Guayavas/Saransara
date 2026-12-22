@@ -175,6 +175,10 @@ Tools/
 - En *La Caja Mágica* (`★★` y `★★★`), las **tarjetas base curadas** (`magic_box_quiz = true` en `Tools/cards_base.csv`, solo sonidos cotidianos reconocibles) usan su `<id>_clue.ogg`/`.mp3` suavizado (con respaldo temporal hablado de `audioHint` mientras no exista el archivo).
 - Las tarjetas de categoría **`Familia`** y las **personalizadas** entran a `★★` y `★★★` **únicamente** si tienen foto + audio real grabado (`clueAudioClip`); si solo tienen foto, siguen visibles en *Tarjetas Vivas* pero nunca salen como adivinanza en *La Caja Mágica*.
 - El cambio de **modo sensorial** (*Dinámico / Equilibrado / Calma Total*) vivirá en la **configuración del perfil / Zona Cuidador**.
+- En `07_CaregiverPanel`, la primera pestaña se titula **`Tarjetas`** (*Mis tarjetas personalizadas*) y abarca las 6 categorías (*Familia, Objetos, Animales, Comida, Acciones, Emociones*), evitando confusión con una sección exclusiva de familia.
+- **Reemplazo de tarjeta base y deduplicación:** Cada tarjeta personalizada puede vincularse opcionalmente a una tarjeta base (`replacesBaseCardId`) desde un selector desplegable; al cargar en *Tarjetas Vivas* y *La Caja Mágica*, se prioriza la personalizada y se oculta la tarjeta base reemplazada (además de deduplicar automáticamente coincidencias por palabra en la misma categoría ignorando tildes y mayúsculas). Al eliminar la personalizada, la tarjeta base vuelve a aparecer.
+- **Captura directa con cámara (`Tomar foto`):** Vista previa en vivo con `WebCamTexture` y permisos nativos Android/iOS (prioriza cámara trasera, permite alternar cámara, corrige rotación/espejo y guarda en PNG local máx. `512×512`); la opción `Foto prueba` existe únicamente en Unity Editor.
+- **Scrollbars verticales visibles:** Las listas desplazables de `07_CaregiverPanel` incluyen barra vertical (permanente en el modal de reemplazo de tarjeta base; auto-ocultable en *Mis tarjetas personalizadas* y *Observaciones del Cuidador*).
 
 ---
 

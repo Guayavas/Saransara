@@ -26,4 +26,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/06_Activity_Stories.unity
     guid: 579e119cb8a34fc4e87d2dca2d91bbfe
+  - enabled: 1
+    path: Assets/_Project/Scenes/07_CaregiverPanel.unity
+    guid: c37802b9555c0474ea55bc7951d35525
   m_configObjects: {}
