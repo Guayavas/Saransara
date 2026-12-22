@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3584a84fc7386f241b11a65010284d8e, type: 3}
+  m_Name: Card_emo_carinoso
+  m_EditorClassIdentifier: 
+  id: emo_carinoso
+  displayWord: "Cari\xF1oso"
+  category: 5
+  minStarLevel: 2
+  image: {fileID: 21300000, guid: 718bbe91949a6224a92f21e7cccacc7c, type: 3}
+  voiceClip: {fileID: 0}
+  clueAudioClip: {fileID: 0}
+  ttsText: "Cari\xF1oso"
+  audioHint: Es sentir ternura y ganas de dar un abrazo amable.
+  includeInMagicBoxQuiz: 0
+  isCustom: 0

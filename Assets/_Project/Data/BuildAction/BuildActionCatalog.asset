@@ -1,0 +1,318 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 938658ee4bd664d4790c25b7f33b8df4, type: 3}
+  m_Name: BuildActionCatalog
+  m_EditorClassIdentifier: 
+  entries:
+  - id: who_perrito
+    displayWord: Perrito
+    spokenPhrase: Perrito
+    role: 0
+    icon: {fileID: 21300000, guid: 99aeb50ba23dac44fbcfd38c412f24b2, type: 3}
+    accentColor: {r: 0.9647059, g: 0.72156864, b: 0.29803923, a: 1}
+    characterId: perrito
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: who_nino
+    displayWord: "Ni\xF1o"
+    spokenPhrase: "El ni\xF1o"
+    role: 0
+    icon: {fileID: 21300000, guid: 60edaf8bd85497a488b3b418a8365b85, type: 3}
+    accentColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
+    characterId: nino
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: who_nina
+    displayWord: "Ni\xF1a"
+    spokenPhrase: "La ni\xF1a"
+    role: 0
+    icon: {fileID: 21300000, guid: fce58d1096e3b464c91b5b431f4dee19, type: 3}
+    accentColor: {r: 0.9490196, g: 0.54901963, b: 0.49019608, a: 1}
+    characterId: nina
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: act_comer
+    displayWord: Come
+    spokenPhrase: come
+    role: 1
+    icon: {fileID: 21300000, guid: 38a9671d808dbb646bdb361a4be00bd2, type: 3}
+    accentColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
+    characterId: 
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds:
+    - obj_manzana
+    - obj_pastel
+    - obj_pan
+  - id: act_jugar
+    displayWord: Juega
+    spokenPhrase: juega con
+    role: 1
+    icon: {fileID: 21300000, guid: c5a51ab00ba477e4b83bce687bf6edeb, type: 3}
+    accentColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
+    characterId: 
+    characterAction: 3
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds:
+    - obj_pelota
+    - obj_juguete
+  - id: act_saltar
+    displayWord: Salta
+    spokenPhrase: salta con
+    role: 1
+    icon: {fileID: 21300000, guid: edcf3e4c926fe204ab953af145e3d218, type: 3}
+    accentColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
+    characterId: 
+    characterAction: 3
+    expression: 2
+    isEmotionModifier: 0
+    sensibleObjectIds:
+    - obj_pelota
+    - obj_zapato
+  - id: act_caminar
+    displayWord: Camina
+    spokenPhrase: camina con
+    role: 1
+    icon: {fileID: 21300000, guid: 746e98e3d3fdc044f8b3810f49e98cf7, type: 3}
+    accentColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
+    characterId: 
+    characterAction: 2
+    expression: 0
+    isEmotionModifier: 0
+    sensibleObjectIds:
+    - obj_zapato
+    - obj_mochila
+  - id: act_leer
+    displayWord: Lee
+    spokenPhrase: lee
+    role: 1
+    icon: {fileID: 21300000, guid: c13ab1bb0cdbb874c9648ab20893291d, type: 3}
+    accentColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
+    characterId: 
+    characterAction: 1
+    expression: 3
+    isEmotionModifier: 0
+    sensibleObjectIds:
+    - obj_libro
+  - id: act_dormir
+    displayWord: Duerme
+    spokenPhrase: duerme con
+    role: 1
+    icon: {fileID: 21300000, guid: 22560ea11196e2242ae5a40248607db5, type: 3}
+    accentColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
+    characterId: 
+    characterAction: 6
+    expression: 3
+    isEmotionModifier: 0
+    sensibleObjectIds:
+    - obj_juguete
+    - obj_libro
+  - id: act_cantar
+    displayWord: Canta
+    spokenPhrase: canta con
+    role: 1
+    icon: {fileID: 21300000, guid: 752d6d512839c9b43a0c0e493c7deabc, type: 3}
+    accentColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
+    characterId: 
+    characterAction: 3
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds:
+    - obj_juguete
+    - obj_pelota
+  - id: act_ayudar
+    displayWord: Ayuda
+    spokenPhrase: ayuda con
+    role: 1
+    icon: {fileID: 21300000, guid: 7302e3d71370e2d469b18282df2b0f75, type: 3}
+    accentColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
+    characterId: 
+    characterAction: 4
+    expression: 4
+    isEmotionModifier: 0
+    sensibleObjectIds:
+    - obj_mochila
+    - obj_plato
+    - obj_libro
+  - id: obj_manzana
+    displayWord: Manzana
+    spokenPhrase: una manzana
+    role: 2
+    icon: {fileID: 21300000, guid: cbba4ea3447949d4c9e00c959c07a9a7, type: 3}
+    accentColor: {r: 0.36078432, g: 0.76862746, b: 0.5372549, a: 1}
+    characterId: 
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: obj_pelota
+    displayWord: Pelota
+    spokenPhrase: la pelota
+    role: 2
+    icon: {fileID: 21300000, guid: 76c6eaf8d3fa5914f9df544b7bda8461, type: 3}
+    accentColor: {r: 0.36078432, g: 0.76862746, b: 0.5372549, a: 1}
+    characterId: 
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: obj_libro
+    displayWord: Libro
+    spokenPhrase: un libro
+    role: 2
+    icon: {fileID: 21300000, guid: a5335373a1f95e14bb3c7df80da96a12, type: 3}
+    accentColor: {r: 0.36078432, g: 0.76862746, b: 0.5372549, a: 1}
+    characterId: 
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: obj_pastel
+    displayWord: Pastel
+    spokenPhrase: un pastel
+    role: 2
+    icon: {fileID: 21300000, guid: f3257671fae701649bee7d159f7d7fcd, type: 3}
+    accentColor: {r: 0.36078432, g: 0.76862746, b: 0.5372549, a: 1}
+    characterId: 
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: obj_zapato
+    displayWord: Zapato
+    spokenPhrase: un zapato
+    role: 2
+    icon: {fileID: 21300000, guid: 4eb3d9570b6244d458a78ac914a77bfb, type: 3}
+    accentColor: {r: 0.36078432, g: 0.76862746, b: 0.5372549, a: 1}
+    characterId: 
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: obj_pan
+    displayWord: Pan
+    spokenPhrase: un pan
+    role: 2
+    icon: {fileID: 21300000, guid: 1c1fa211a88208b4ca800c5a07d70131, type: 3}
+    accentColor: {r: 0.36078432, g: 0.76862746, b: 0.5372549, a: 1}
+    characterId: 
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: obj_mochila
+    displayWord: Mochila
+    spokenPhrase: la mochila
+    role: 2
+    icon: {fileID: 21300000, guid: 95dbeb948d0788f46b96bafb6ef2c605, type: 3}
+    accentColor: {r: 0.36078432, g: 0.76862746, b: 0.5372549, a: 1}
+    characterId: 
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: obj_plato
+    displayWord: Plato
+    spokenPhrase: el plato
+    role: 2
+    icon: {fileID: 21300000, guid: 6f07618de43a37044b8a7a922acbb245, type: 3}
+    accentColor: {r: 0.36078432, g: 0.76862746, b: 0.5372549, a: 1}
+    characterId: 
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: obj_juguete
+    displayWord: Juguete
+    spokenPhrase: el juguete
+    role: 2
+    icon: {fileID: 21300000, guid: 9752218ad51132048b2af0d8fabcaebe, type: 3}
+    accentColor: {r: 0.36078432, g: 0.76862746, b: 0.5372549, a: 1}
+    characterId: 
+    characterAction: 1
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: ext_feliz
+    displayWord: Feliz
+    spokenPhrase: muy feliz
+    role: 3
+    icon: {fileID: 21300000, guid: ad4d41f49def09742aabaabd518818e6, type: 3}
+    accentColor: {r: 0.9490196, g: 0.54901963, b: 0.49019608, a: 1}
+    characterId: 
+    characterAction: 3
+    expression: 1
+    isEmotionModifier: 1
+    sensibleObjectIds: []
+  - id: ext_sorprendido
+    displayWord: Sorprendido
+    spokenPhrase: muy sorprendido
+    role: 3
+    icon: {fileID: 21300000, guid: 96f578d2624a20349934c959208e857e, type: 3}
+    accentColor: {r: 0.9490196, g: 0.54901963, b: 0.49019608, a: 1}
+    characterId: 
+    characterAction: 5
+    expression: 2
+    isEmotionModifier: 1
+    sensibleObjectIds: []
+  - id: ext_triste
+    displayWord: Triste
+    spokenPhrase: un poco triste
+    role: 3
+    icon: {fileID: 21300000, guid: d1946e94db140e34b9a1a7bf89cc84be, type: 3}
+    accentColor: {r: 0.9490196, g: 0.54901963, b: 0.49019608, a: 1}
+    characterId: 
+    characterAction: 6
+    expression: 3
+    isEmotionModifier: 1
+    sensibleObjectIds: []
+  - id: ext_tranquilo
+    displayWord: Tranquilo
+    spokenPhrase: muy tranquilo
+    role: 3
+    icon: {fileID: 21300000, guid: 543c7bf2af563b245bfdaa7bf8a30dda, type: 3}
+    accentColor: {r: 0.9490196, g: 0.54901963, b: 0.49019608, a: 1}
+    characterId: 
+    characterAction: 0
+    expression: 0
+    isEmotionModifier: 1
+    sensibleObjectIds: []
+  - id: ext_mesa
+    displayWord: En la mesa
+    spokenPhrase: en la mesa
+    role: 3
+    icon: {fileID: 21300000, guid: 9d4c40086aa118c4db69ee6961d6c0e4, type: 3}
+    accentColor: {r: 0.9490196, g: 0.54901963, b: 0.49019608, a: 1}
+    characterId: 
+    characterAction: 0
+    expression: 1
+    isEmotionModifier: 0
+    sensibleObjectIds: []
+  - id: ext_cama
+    displayWord: En la cama
+    spokenPhrase: en la cama
+    role: 3
+    icon: {fileID: 21300000, guid: 1b7c20a60ae00434099a17d1f5e1148f, type: 3}
+    accentColor: {r: 0.9490196, g: 0.54901963, b: 0.49019608, a: 1}
+    characterId: 
+    characterAction: 0
+    expression: 0
+    isEmotionModifier: 0
+    sensibleObjectIds: []

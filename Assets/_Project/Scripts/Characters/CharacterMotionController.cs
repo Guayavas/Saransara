@@ -45,6 +45,7 @@ namespace HablaConmigo.Characters
 
         private float _amplitude = 1f;
         private float _speed = 1f;
+        private bool _suppressSuddenHops;
         private float _actionTime;
         private float _actionTimer;
 
@@ -63,12 +64,13 @@ namespace HablaConmigo.Characters
             switch (preset.mode)
             {
                 case SensoryMode.CalmaTotal:
-                    amplitude = 0f;
-                    speed = 0f;
+                    // Slow, gentle gestures remain visible; only sudden hops and fast motion are removed.
+                    amplitude = 0.38f;
+                    speed = 0.42f;
                     break;
                 case SensoryMode.Equilibrado:
-                    amplitude = 0.5f;
-                    speed = Mathf.Clamp(preset.animationSpeed * 0.7f, 0.35f, 0.6f);
+                    amplitude = 0.65f;
+                    speed = Mathf.Clamp(preset.animationSpeed * 0.75f, 0.35f, 0.70f);
                     break;
                 default:
                     amplitude = 1f;
@@ -99,6 +101,7 @@ namespace HablaConmigo.Characters
         {
             CacheBasePose();
             ComputeSensoryScales(preset, out _amplitude, out _speed);
+            _suppressSuddenHops = preset.mode == SensoryMode.CalmaTotal;
         }
 
         public void PlayAction(CharacterAction action, float duration = 0f)
@@ -129,7 +132,8 @@ namespace HablaConmigo.Characters
                 }
             }
 
-            float blend = 1f - Mathf.Exp(-BlendResponsiveness * dt);
+            float responsiveness = _suppressSuddenHops ? 5f : BlendResponsiveness;
+            float blend = 1f - Mathf.Exp(-responsiveness * dt);
             if (_amplitude <= 0.001f)
             {
                 BlendAllToBase(blend);
@@ -177,7 +181,7 @@ namespace HablaConmigo.Characters
                     float cycle = t * 5.4f;
                     float swing = Mathf.Sin(cycle);
                     float bob = Mathf.Abs(Mathf.Cos(cycle));
-                    rootPos.y += bob * 0.06f * a;
+                    rootPos.y += _suppressSuddenHops ? 0f : bob * 0.06f * a;
                     bodyRot = _bodyBaseRot * Quaternion.Euler(3f * a, swing * 5f * a, swing * 3f * a);
                     headRot = _headBaseRot * Quaternion.Euler(-2f * a, -swing * 4f * a, -swing * 2f * a);
                     legLRot = _legLBaseRot * Quaternion.Euler(swing * 24f * a, 0f, 0f);
@@ -194,7 +198,7 @@ namespace HablaConmigo.Characters
                 {
                     float hop = Mathf.Abs(Mathf.Sin(t * 5.2f));
                     float wiggle = Mathf.Sin(t * 8.0f);
-                    rootPos.y += hop * 0.16f * a;
+                    rootPos.y += _suppressSuddenHops ? 0f : hop * 0.16f * a;
                     bodyScale.y *= 1f + (hop - 0.5f) * 0.06f * a;
                     bodyRot = _bodyBaseRot * Quaternion.Euler(0f, 0f, wiggle * 3.5f * a);
                     headRot = _headBaseRot * Quaternion.Euler(-6f * a, 0f, wiggle * 5f * a);
@@ -227,7 +231,7 @@ namespace HablaConmigo.Characters
                 {
                     float pop = Mathf.Exp(-t * 2.6f);
                     float lift = Mathf.Sin(Mathf.Clamp01(t * 4.5f) * Mathf.PI * 0.5f) * (0.45f + 0.55f * pop);
-                    rootPos.y += lift * 0.085f * a;
+                    rootPos.y += _suppressSuddenHops ? 0f : lift * 0.085f * a;
                     bodyScale.y *= 1f + lift * 0.035f * a;
                     headRot = _headBaseRot * Quaternion.Euler(-8f * lift * a, 0f, 0f);
                     armLRot = _armLBaseRot * Quaternion.Euler(-10f * lift * a, 0f, _armLSign * 38f * lift * a);

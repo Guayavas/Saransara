@@ -1,3 +1,4 @@
+using HablaConmigo.Data;
 using UnityEngine;
 
 namespace HablaConmigo.Characters
@@ -23,6 +24,12 @@ namespace HablaConmigo.Characters
             SetExpression(CurrentExpression);
         }
 
+        public void ApplySensoryPreset(SensoryPreset preset)
+        {
+            // Keep 2D facial expressions 100% opaque and legible in every sensory mode, including CalmaTotal.
+            SetExpression(CurrentExpression);
+        }
+
         public bool SetExpression(FaceExpression expression)
         {
             CurrentExpression = expression;
@@ -38,11 +45,14 @@ namespace HablaConmigo.Characters
 
             Sprite sprite = expressionSet.GetSprite(expression);
             faceRenderer.sprite = sprite;
+            faceRenderer.color = Color.white;
+            faceRenderer.enabled = sprite != null;
 
             if (mouthRenderer != null)
             {
                 Sprite mouth = expressionSet.GetMouthSprite(expression);
                 mouthRenderer.sprite = mouth;
+                mouthRenderer.color = Color.white;
                 mouthRenderer.enabled = mouth != null;
             }
 

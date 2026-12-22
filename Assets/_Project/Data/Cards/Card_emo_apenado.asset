@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3584a84fc7386f241b11a65010284d8e, type: 3}
+  m_Name: Card_emo_apenado
+  m_EditorClassIdentifier: 
+  id: emo_apenado
+  displayWord: Apenado
+  category: 5
+  minStarLevel: 3
+  image: {fileID: 21300000, guid: 3368df79715154f429ecff1c8eb29250, type: 3}
+  voiceClip: {fileID: 0}
+  clueAudioClip: {fileID: 0}
+  ttsText: Apenado
+  audioHint: "Es sentirse un poquito t\xEDmido o con verg\xFCenza suave."
+  includeInMagicBoxQuiz: 0
+  isCustom: 0

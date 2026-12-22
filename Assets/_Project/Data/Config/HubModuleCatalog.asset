@@ -15,12 +15,12 @@ MonoBehaviour:
   modules:
   - id: 0
     title: Tarjetas Vivas
-    subtitle: Palabras, emociones y familia
+    subtitle: Explora o encuentra palabras
     sceneName: 03_Activity_Cards
     cardColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
     iconSprite: {fileID: 21300000, guid: 7d54ccad879a64746954ea21fc49c54f, type: 3}
     enabledInCurrentVersion: 1
-    isImplemented: 0
+    isImplemented: 1
   - id: 1
     title: "Caja M\xE1gica"
     subtitle: Pistas y sorpresas divertidas
@@ -28,7 +28,7 @@ MonoBehaviour:
     cardColor: {r: 0.8901961, g: 0.6431373, b: 0.23137255, a: 1}
     iconSprite: {fileID: 21300000, guid: a73c0f796f5311e49b9dfad4eeae1b14, type: 3}
     enabledInCurrentVersion: 1
-    isImplemented: 0
+    isImplemented: 1
   - id: 2
     title: "Arma la Acci\xF3n"
     subtitle: Crea frases y mira la escena
@@ -36,15 +36,15 @@ MonoBehaviour:
     cardColor: {r: 0.36078432, g: 0.76862746, b: 0.5372549, a: 1}
     iconSprite: {fileID: 21300000, guid: 6acc5ba5b78f0c64aa990d1bbb7410d1, type: 3}
     enabledInCurrentVersion: 1
-    isImplemented: 0
+    isImplemented: 1
   - id: 3
     title: Cuentos Cotidianos
     subtitle: Historias interactivas en papel
-    sceneName: 06_Activity_Story
+    sceneName: 06_Activity_Stories
     cardColor: {r: 0.9490196, g: 0.54901963, b: 0.49019608, a: 1}
     iconSprite: {fileID: 21300000, guid: f5b1386801c991c49bf2e264dd2227d8, type: 3}
     enabledInCurrentVersion: 1
-    isImplemented: 0
+    isImplemented: 1
   - id: 4
     title: Escritura
     subtitle: Fase 2

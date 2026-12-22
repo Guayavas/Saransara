@@ -14,4 +14,16 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/02_KidHub.unity
     guid: 176b046bd8909434784918b5d8ca9b4c
+  - enabled: 1
+    path: Assets/_Project/Scenes/03_Activity_Cards.unity
+    guid: f40708cce9cc5a64d8d0bc65c36d2e67
+  - enabled: 1
+    path: Assets/_Project/Scenes/04_Activity_MagicBox.unity
+    guid: 2789c40ab2c60884f94b4c69b0079b6e
+  - enabled: 1
+    path: Assets/_Project/Scenes/05_Activity_BuildAction.unity
+    guid: a43379ee51c212c49b828ee847d4219d
+  - enabled: 1
+    path: Assets/_Project/Scenes/06_Activity_Stories.unity
+    guid: 579e119cb8a34fc4e87d2dca2d91bbfe
   m_configObjects: {}

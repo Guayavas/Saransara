@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3584a84fc7386f241b11a65010284d8e, type: 3}
+  m_Name: Card_ani_leon
+  m_EditorClassIdentifier: 
+  id: ani_leon
+  displayWord: "Le\xF3n"
+  category: 2
+  minStarLevel: 2
+  image: {fileID: 21300000, guid: 84e5693cc2476524f972e25648a7aaaa, type: 3}
+  voiceClip: {fileID: 0}
+  clueAudioClip: {fileID: 0}
+  ttsText: "Le\xF3n"
+  audioHint: Tiene una gran melena y vive en la sabana.
+  includeInMagicBoxQuiz: 1
+  isCustom: 0

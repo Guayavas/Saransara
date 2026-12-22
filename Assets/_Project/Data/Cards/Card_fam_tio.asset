@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3584a84fc7386f241b11a65010284d8e, type: 3}
+  m_Name: Card_fam_tio
+  m_EditorClassIdentifier: 
+  id: fam_tio
+  displayWord: "T\xEDo"
+  category: 0
+  minStarLevel: 2
+  image: {fileID: 21300000, guid: 9fc7109998b9da34590f11a3e9c0e0bd, type: 3}
+  voiceClip: {fileID: 0}
+  clueAudioClip: {fileID: 0}
+  ttsText: "T\xEDo"
+  audioHint: "Es un familiar que es hermano de tu mam\xE1 o de tu pap\xE1."
+  includeInMagicBoxQuiz: 0
+  isCustom: 0

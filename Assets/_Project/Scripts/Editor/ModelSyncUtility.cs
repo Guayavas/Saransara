@@ -487,19 +487,22 @@ namespace HablaConmigo.Editor
                 }
             }
 
-            Assert(Mathf.Approximately(CharacterPresenter.ComputeClipPlaybackSpeed(new SensoryPreset { mode = SensoryMode.CalmaTotal, animationSpeed = 0.5f }), 0f),
-                "CalmaTotal debe pausar clips (speed = 0).");
-            Assert(CharacterPresenter.ComputeClipPlaybackSpeed(new SensoryPreset { mode = SensoryMode.Equilibrado, animationSpeed = 0.75f }) < 1f,
+            float dynClip = CharacterPresenter.ComputeClipPlaybackSpeed(new SensoryPreset { mode = SensoryMode.Dinamico, animationSpeed = 1f });
+            float eqClip = CharacterPresenter.ComputeClipPlaybackSpeed(new SensoryPreset { mode = SensoryMode.Equilibrado, animationSpeed = 0.75f });
+            float calmClip = CharacterPresenter.ComputeClipPlaybackSpeed(new SensoryPreset { mode = SensoryMode.CalmaTotal, animationSpeed = 0.5f });
+            Assert(calmClip > 0f && calmClip < eqClip,
+                "CalmaTotal debe mantener clips lentos y suaves (> 0 y < Equilibrado).");
+            Assert(eqClip < dynClip,
                 "Equilibrado debe reducir velocidad de clips.");
-            Assert(Mathf.Approximately(CharacterPresenter.ComputeClipPlaybackSpeed(new SensoryPreset { mode = SensoryMode.Dinamico, animationSpeed = 1f }), 1f),
+            Assert(Mathf.Approximately(dynClip, 1f),
                 "Dinámico debe usar speed = 1.");
 
             CharacterMotionController.ComputeSensoryScales(new SensoryPreset { mode = SensoryMode.Dinamico, animationSpeed = 1f }, out float dynAmp, out float dynSpd);
             CharacterMotionController.ComputeSensoryScales(new SensoryPreset { mode = SensoryMode.Equilibrado, animationSpeed = 0.75f }, out float eqAmp, out float eqSpd);
             CharacterMotionController.ComputeSensoryScales(new SensoryPreset { mode = SensoryMode.CalmaTotal, animationSpeed = 0.5f }, out float calmAmp, out float calmSpd);
             Assert(Mathf.Approximately(dynAmp, 1f) && dynSpd >= 1f, "Dinámico debe usar amplitud completa.");
-            Assert(Mathf.Approximately(eqAmp, 0.5f) && eqSpd < dynSpd, "Equilibrado debe reducir amplitud (~50%) y velocidad.");
-            Assert(Mathf.Approximately(calmAmp, 0f) && Mathf.Approximately(calmSpd, 0f), "CalmaTotal debe pausar suavemente el movimiento.");
+            Assert(eqAmp > calmAmp && eqAmp < dynAmp && eqSpd < dynSpd, "Equilibrado debe estar entre CalmaTotal y Dinámico.");
+            Assert(calmAmp > 0f && calmSpd > 0f && calmSpd < eqSpd, "CalmaTotal debe conservar gestos lentos y suaves sin congelar al personaje.");
 
             foreach (CastSpec member in Cast)
             {

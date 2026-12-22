@@ -39,4 +39,23 @@ namespace HablaConmigo.Data
         public string question2 = DefaultQuestion2;
         public string answer2Hash = string.Empty;
     }
+
+    [Serializable]
+    public class ActivityAttemptEntry
+    {
+        public string profileId;
+        public ActivityModuleId activity;
+        public WordCategory category;
+        public string cardId;
+        public StarLevel starLevel;
+        public bool isCorrect;
+        public string timestampUtc;
+    }
+
+    [Serializable]
+    public class ActivityProgressStoreData
+    {
+        public int schemaVersion = 1;
+        public List<ActivityAttemptEntry> attempts = new List<ActivityAttemptEntry>();
+    }
 }

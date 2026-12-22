@@ -1,0 +1,309 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 095e512642c40994f913c4ccfe4a75f8, type: 3}
+  m_Name: Story_02_Tienda
+  m_EditorClassIdentifier: 
+  storyId: story_02_tienda
+  title: Vamos a la tienda
+  subtitle: "Compras cotidianas, cortes\xEDa y conteo simple"
+  coverSprite: {fileID: 21300000, guid: 95dbeb948d0788f46b96bafb6ef2c605, type: 3}
+  themeColor: {r: 0.2901961, g: 0.5647059, b: 0.8862745, a: 1}
+  backdropTheme: 1
+  skyTint: {r: 0.8117647, g: 0.9137255, b: 0.96862745, a: 1}
+  midTint: {r: 0.83137256, g: 0.91764706, b: 0.84313726, a: 1}
+  groundTint: {r: 0.8901961, g: 0.8509804, b: 0.76862746, a: 1}
+  steps:
+  - stepId: store_01
+    stepTitle: Salimos de casa
+    logCategory: 1
+    narrationText: "El ni\xF1o y Perrito salen de paseo a la tienda con su bolsa
+      de mandado."
+    narrationAudio: {fileID: 0}
+    primaryCharacterId: nino
+    primaryAction: 2
+    primaryExpression: 1
+    secondaryCharacterId: perrito
+    secondaryAction: 2
+    secondaryExpression: 1
+    propId: mochila
+    propLabel: Bolsa
+    propSprite: {fileID: 21300000, guid: 95dbeb948d0788f46b96bafb6ef2c605, type: 3}
+    optionalPropPrefab: {fileID: 0}
+    oneStarTarget: 0
+    oneStarPrompt: Toca la bolsa
+    oneStarIcon: {fileID: 21300000, guid: 95dbeb948d0788f46b96bafb6ef2c605, type: 3}
+    twoStarPrompt: "\xBFQu\xE9 llevan para guardar compras?"
+    twoStarOptions:
+    - id: bolsa
+      displayWord: Bolsa
+      icon: {fileID: 21300000, guid: 95dbeb948d0788f46b96bafb6ef2c605, type: 3}
+      isCorrect: 1
+      gentleFeedback: "\xA1Muy bien! En la bolsa guardan el mandado."
+    - id: cama
+      displayWord: Cama
+      icon: {fileID: 21300000, guid: 1b7c20a60ae00434099a17d1f5e1148f, type: 3}
+      isCorrect: 0
+      gentleFeedback: La cama se queda en casa.
+    - id: pelota
+      displayWord: Pelota
+      icon: {fileID: 21300000, guid: 76c6eaf8d3fa5914f9df544b7bda8461, type: 3}
+      isCorrect: 0
+      gentleFeedback: La pelota es para jugar en el parque.
+    threeStarPrompt: Antes de salir
+    firstSlotLabel: "1\xBA"
+    secondSlotLabel: "2\xBA"
+    expectedFirstId: zapato
+    expectedSecondId: bolsa
+    threeStarOptions:
+    - id: zapato
+      displayWord: Zapatos
+      icon: {fileID: 21300000, guid: 4eb3d9570b6244d458a78ac914a77bfb, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: bolsa
+      displayWord: Bolsa
+      icon: {fileID: 21300000, guid: 95dbeb948d0788f46b96bafb6ef2c605, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: sopa
+      displayWord: Sopa
+      icon: {fileID: 21300000, guid: febf293491d1b8f4384436a32700417a, type: 3}
+      isCorrect: 0
+      gentleFeedback: 
+  - stepId: store_02
+    stepTitle: Elegir manzanas
+    logCategory: 3
+    narrationText: En la tienda ven manzanas rojas y leche fresca. Hoy necesitan
+      comprar manzanas.
+    narrationAudio: {fileID: 0}
+    primaryCharacterId: nino
+    primaryAction: 1
+    primaryExpression: 1
+    secondaryCharacterId: perrito
+    secondaryAction: 0
+    secondaryExpression: 0
+    propId: manzana
+    propLabel: Manzana
+    propSprite: {fileID: 21300000, guid: cbba4ea3447949d4c9e00c959c07a9a7, type: 3}
+    optionalPropPrefab: {fileID: 0}
+    oneStarTarget: 0
+    oneStarPrompt: Toca la manzana
+    oneStarIcon: {fileID: 21300000, guid: cbba4ea3447949d4c9e00c959c07a9a7, type: 3}
+    twoStarPrompt: "\xBFQu\xE9 fruta necesitan hoy?"
+    twoStarOptions:
+    - id: manzana
+      displayWord: Manzana
+      icon: {fileID: 21300000, guid: cbba4ea3447949d4c9e00c959c07a9a7, type: 3}
+      isCorrect: 1
+      gentleFeedback: "\xA1S\xED! Llevan unas manzanas ricas."
+    - id: jabon
+      displayWord: "Jab\xF3n"
+      icon: {fileID: 21300000, guid: 24be48caf6d519b4eb2f7e9a5f1c2ce7, type: 3}
+      isCorrect: 0
+      gentleFeedback: "El jab\xF3n sirve para lavar las manos."
+    - id: libro
+      displayWord: Libro
+      icon: {fileID: 21300000, guid: a5335373a1f95e14bb3c7df80da96a12, type: 3}
+      isCorrect: 0
+      gentleFeedback: El libro es para leer historias.
+    threeStarPrompt: Arma el pedido corto
+    firstSlotLabel: "1\xBA"
+    secondSlotLabel: "2\xBA"
+    expectedFirstId: pedir
+    expectedSecondId: manzana
+    threeStarOptions:
+    - id: pedir
+      displayWord: Por favor
+      icon: {fileID: 21300000, guid: e75d4666653458045b7ce3df8c00301d, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: manzana
+      displayWord: Manzana
+      icon: {fileID: 21300000, guid: cbba4ea3447949d4c9e00c959c07a9a7, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: dormir
+      displayWord: Dormir
+      icon: {fileID: 21300000, guid: 22560ea11196e2242ae5a40248607db5, type: 3}
+      isCorrect: 0
+      gentleFeedback: 
+  - stepId: store_03
+    stepTitle: "Se cay\xF3 la bolsa"
+    logCategory: 5
+    narrationText: "Oh no. Al caminar, la bolsa se abri\xF3 y se cay\xF3 un pan al
+      suelo."
+    narrationAudio: {fileID: 0}
+    primaryCharacterId: nino
+    primaryAction: 5
+    primaryExpression: 2
+    secondaryCharacterId: perrito
+    secondaryAction: 4
+    secondaryExpression: 4
+    propId: pan
+    propLabel: Pan
+    propSprite: {fileID: 21300000, guid: 1c1fa211a88208b4ca800c5a07d70131, type: 3}
+    optionalPropPrefab: {fileID: 0}
+    oneStarTarget: 0
+    oneStarPrompt: Toca el pan
+    oneStarIcon: {fileID: 21300000, guid: 1c1fa211a88208b4ca800c5a07d70131, type: 3}
+    twoStarPrompt: "\xBFQu\xE9 hacemos si algo se cae?"
+    twoStarOptions:
+    - id: ayudar
+      displayWord: Recoger con calma
+      icon: {fileID: 21300000, guid: 7302e3d71370e2d469b18282df2b0f75, type: 3}
+      isCorrect: 1
+      gentleFeedback: Muy bien. Lo recogemos con calma y seguimos.
+    - id: enojado
+      displayWord: Gritar fuerte
+      icon: {fileID: 21300000, guid: 1faf92a9c5a161e44b3f3e180444de6b, type: 3}
+      isCorrect: 0
+      gentleFeedback: "Respirar y ayudar es m\xE1s amable."
+    - id: correr
+      displayWord: Salir corriendo
+      icon: {fileID: 21300000, guid: 5f2bdc3b1a777ad4e86d4a7a94df262c, type: 3}
+      isCorrect: 0
+      gentleFeedback: Mejor nos quedamos y ayudamos juntos.
+    threeStarPrompt: "\xBFC\xF3mo lo resolvemos?"
+    firstSlotLabel: "1\xBA"
+    secondSlotLabel: "2\xBA"
+    expectedFirstId: ayudar
+    expectedSecondId: tranquilo
+    threeStarOptions:
+    - id: ayudar
+      displayWord: Ayudar
+      icon: {fileID: 21300000, guid: 7302e3d71370e2d469b18282df2b0f75, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: tranquilo
+      displayWord: Tranquilo
+      icon: {fileID: 21300000, guid: 543c7bf2af563b245bfdaa7bf8a30dda, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: enojado
+      displayWord: Enojado
+      icon: {fileID: 21300000, guid: 1faf92a9c5a161e44b3f3e180444de6b, type: 3}
+      isCorrect: 0
+      gentleFeedback: 
+  - stepId: store_04
+    stepTitle: "Pagar con cortes\xEDa"
+    logCategory: 4
+    narrationText: "En el mostrador, el ni\xF1o cuenta con calma: una manzana y un
+      pan. Dice gracias."
+    narrationAudio: {fileID: 0}
+    primaryCharacterId: nino
+    primaryAction: 1
+    primaryExpression: 4
+    secondaryCharacterId: perrito
+    secondaryAction: 0
+    secondaryExpression: 1
+    propId: leche
+    propLabel: Leche
+    propSprite: {fileID: 21300000, guid: fa75c2e167b6d5945891957ed3a3173e, type: 3}
+    optionalPropPrefab: {fileID: 0}
+    oneStarTarget: 1
+    oneStarPrompt: "Toca al ni\xF1o"
+    oneStarIcon: {fileID: 21300000, guid: 60edaf8bd85497a488b3b418a8365b85, type: 3}
+    twoStarPrompt: "\xBFQu\xE9 palabra amable decimos al pagar?"
+    twoStarOptions:
+    - id: gracias
+      displayWord: Gracias
+      icon: {fileID: 21300000, guid: 16988d7f39cb47146b1a7c560fbcba1c, type: 3}
+      isCorrect: 1
+      gentleFeedback: "\xA1Exacto! Decimos gracias con una sonrisa."
+    - id: cerrar
+      displayWord: Nada
+      icon: {fileID: 21300000, guid: b41662471f505044499d14a08d0dd6d5, type: 3}
+      isCorrect: 0
+      gentleFeedback: "Decir gracias alegra a los dem\xE1s."
+    - id: enojado
+      displayWord: No quiero
+      icon: {fileID: 21300000, guid: 1faf92a9c5a161e44b3f3e180444de6b, type: 3}
+      isCorrect: 0
+      gentleFeedback: Cuando nos atienden bien, decimos gracias.
+    threeStarPrompt: 'Cuenta: 1 manzana y 1 pan'
+    firstSlotLabel: "1\xBA"
+    secondSlotLabel: "2\xBA"
+    expectedFirstId: manzana
+    expectedSecondId: pan
+    threeStarOptions:
+    - id: manzana
+      displayWord: 1 Manzana
+      icon: {fileID: 21300000, guid: cbba4ea3447949d4c9e00c959c07a9a7, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: pan
+      displayWord: 1 Pan
+      icon: {fileID: 21300000, guid: 1c1fa211a88208b4ca800c5a07d70131, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: zapato
+      displayWord: Zapato
+      icon: {fileID: 21300000, guid: 4eb3d9570b6244d458a78ac914a77bfb, type: 3}
+      isCorrect: 0
+      gentleFeedback: 
+  - stepId: store_05
+    stepTitle: Regreso contentos
+    logCategory: 5
+    narrationText: Con las compras listas, regresan a casa muy orgullosos por haberlo
+      logrado juntos.
+    narrationAudio: {fileID: 0}
+    primaryCharacterId: nino
+    primaryAction: 3
+    primaryExpression: 1
+    secondaryCharacterId: perrito
+    secondaryAction: 3
+    secondaryExpression: 1
+    propId: orgulloso
+    propLabel: Casa
+    propSprite: {fileID: 21300000, guid: d08d2b42063d06c4aaaf402dc4cd6702, type: 3}
+    optionalPropPrefab: {fileID: 0}
+    oneStarTarget: 2
+    oneStarPrompt: Toca a Perrito
+    oneStarIcon: {fileID: 21300000, guid: 99aeb50ba23dac44fbcfd38c412f24b2, type: 3}
+    twoStarPrompt: "\xBFC\xF3mo se sienten al volver a casa?"
+    twoStarOptions:
+    - id: orgulloso
+      displayWord: Orgullosos
+      icon: {fileID: 21300000, guid: d08d2b42063d06c4aaaf402dc4cd6702, type: 3}
+      isCorrect: 1
+      gentleFeedback: "\xA1S\xED! Lo hicieron muy bien juntos."
+    - id: asustado
+      displayWord: Asustados
+      icon: {fileID: 21300000, guid: 190fb986e71f2b24081aa342ffe9ce43, type: 3}
+      isCorrect: 0
+      gentleFeedback: Volver a casa es tranquilo y bonito.
+    - id: triste
+      displayWord: Tristes
+      icon: {fileID: 21300000, guid: d1946e94db140e34b9a1a7bf89cc84be, type: 3}
+      isCorrect: 0
+      gentleFeedback: "Mira qu\xE9 contentos est\xE1n."
+    threeStarPrompt: Despedida del cuento
+    firstSlotLabel: "1\xBA"
+    secondSlotLabel: "2\xBA"
+    expectedFirstId: dar
+    expectedSecondId: feliz
+    threeStarOptions:
+    - id: dar
+      displayWord: Gracias
+      icon: {fileID: 21300000, guid: 16988d7f39cb47146b1a7c560fbcba1c, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: feliz
+      displayWord: Feliz
+      icon: {fileID: 21300000, guid: ad4d41f49def09742aabaabd518818e6, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: enojado
+      displayWord: Enojado
+      icon: {fileID: 21300000, guid: 1faf92a9c5a161e44b3f3e180444de6b, type: 3}
+      isCorrect: 0
+      gentleFeedback: 

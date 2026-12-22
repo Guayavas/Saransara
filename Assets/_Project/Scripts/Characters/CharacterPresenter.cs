@@ -14,8 +14,21 @@ namespace HablaConmigo.Characters
         [SerializeField] private FaceExpressionController faceController;
         [SerializeField] private bool useRealModels = true;
 
+        [Header("Responsive Safe-Area Placement")]
+        [SerializeField] private bool useResponsiveViewportPlacement;
+        [SerializeField] private Camera placementCamera;
+        [SerializeField] private Vector2 safeViewportAnchor = new Vector2(0.11f, 0.12f);
+        [SerializeField] private float viewportDepthZ;
+        [SerializeField] private float minHorizontalMarginNormalized = 0.025f;
+        [SerializeField] private float maxCharacterWidthFraction = 0.18f;
+        [SerializeField] private float referenceCharacterWorldWidth = 1.65f;
+        [SerializeField] private float baseStageScale = 1f;
+
         private Vector3 _baseLocalPosition;
         private Vector3 _baseLocalScale = Vector3.one;
+        private int _lastScreenWidth = -1;
+        private int _lastScreenHeight = -1;
+        private Rect _lastSafeArea;
         private float _breathPhase;
         private float _animationSpeed = 1f;
         private float _motionFactor = 1f;
@@ -46,12 +59,126 @@ namespace HablaConmigo.Characters
             CacheBaseTransform();
         }
 
+        private void Start()
+        {
+            if (useResponsiveViewportPlacement)
+            {
+                ApplyResponsivePlacementNow();
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (!useResponsiveViewportPlacement) return;
+            Rect safe = Screen.safeArea;
+            if (Screen.width != _lastScreenWidth || Screen.height != _lastScreenHeight || safe != _lastSafeArea)
+            {
+                ApplyResponsivePlacementNow();
+            }
+        }
+
+        public void ApplyResponsivePlacementNow()
+        {
+            Camera cam = placementCamera != null ? placementCamera : Camera.main;
+            if (cam == null || Screen.width <= 0 || Screen.height <= 0) return;
+
+            _lastScreenWidth = Screen.width;
+            _lastScreenHeight = Screen.height;
+            _lastSafeArea = Screen.safeArea;
+
+            ComputeResponsiveStagePlacement(
+                cam,
+                _lastSafeArea,
+                _lastScreenWidth,
+                _lastScreenHeight,
+                safeViewportAnchor,
+                viewportDepthZ,
+                minHorizontalMarginNormalized,
+                maxCharacterWidthFraction,
+                referenceCharacterWorldWidth,
+                baseStageScale,
+                out Vector3 worldPos,
+                out float uniformScale);
+
+            transform.position = worldPos;
+            transform.localScale = Vector3.one * uniformScale;
+        }
+
+        public static void ComputeResponsiveStagePlacement(
+            Camera cam,
+            Rect safeArea,
+            int screenW,
+            int screenH,
+            Vector2 safeAnchor,
+            float worldZ,
+            float minMarginNorm,
+            float maxWidthFrac,
+            float refWorldWidth,
+            float baseScale,
+            out Vector3 worldPos,
+            out float uniformScale)
+        {
+            float safeMinX = Mathf.Clamp01(safeArea.xMin / Mathf.Max(1, screenW));
+            float safeMaxX = Mathf.Clamp01(safeArea.xMax / Mathf.Max(1, screenW));
+            float safeMinY = Mathf.Clamp01(safeArea.yMin / Mathf.Max(1, screenH));
+            float safeMaxY = Mathf.Clamp01(safeArea.yMax / Mathf.Max(1, screenH));
+
+            float safeSpanX = Mathf.Max(0.1f, safeMaxX - safeMinX);
+            float safeSpanY = Mathf.Max(0.1f, safeMaxY - safeMinY);
+
+            float vx = Mathf.Lerp(safeMinX, safeMaxX, Mathf.Clamp01(safeAnchor.x));
+            float vy = Mathf.Lerp(safeMinY, safeMaxY, Mathf.Clamp01(safeAnchor.y));
+
+            Plane depthPlane = new Plane(Vector3.back, new Vector3(0f, 0f, worldZ));
+            Vector3 leftPt = IntersectViewportPlane(cam, new Vector2(safeMinX, vy), depthPlane, worldZ);
+            Vector3 rightPt = IntersectViewportPlane(cam, new Vector2(safeMaxX, vy), depthPlane, worldZ);
+            Vector3 targetPt = IntersectViewportPlane(cam, new Vector2(vx, vy), depthPlane, worldZ);
+
+            float safeWorldWidth = Mathf.Max(0.5f, rightPt.x - leftPt.x);
+            float safeRefWidth = Mathf.Max(0.25f, refWorldWidth);
+            float allowedWidth = safeWorldWidth * Mathf.Max(0.08f, maxWidthFrac);
+            uniformScale = Mathf.Min(Mathf.Max(0.25f, baseScale), allowedWidth / safeRefWidth);
+
+            float halfWidth = safeRefWidth * uniformScale * 0.5f;
+            float marginWorld = safeWorldWidth * Mathf.Clamp(minMarginNorm, 0f, 0.15f);
+            float minCenterX = leftPt.x + marginWorld + halfWidth;
+            float maxCenterX;
+            if (safeAnchor.x < 0.30f)
+            {
+                // Preserve left-lane clamping used by 02_KidHub, 03_Activity_Cards and 04_Activity_MagicBox.
+                float maxZoneRight = leftPt.x + safeWorldWidth * Mathf.Clamp(minMarginNorm + maxWidthFrac + 0.04f, 0.15f, 0.45f);
+                maxCenterX = Mathf.Max(minCenterX, maxZoneRight - halfWidth);
+            }
+            else
+            {
+                maxCenterX = Mathf.Max(minCenterX, rightPt.x - marginWorld - halfWidth);
+            }
+
+            targetPt.x = Mathf.Clamp(targetPt.x, minCenterX, maxCenterX);
+            targetPt.z = worldZ;
+            worldPos = targetPt;
+
+            // Keep helper variables used cleanly across aspect ratios (4:3 / 16:9 / 20:9).
+            _ = safeSpanX;
+            _ = safeSpanY;
+        }
+
+        private static Vector3 IntersectViewportPlane(Camera cam, Vector2 viewportPos, Plane plane, float fallbackZ)
+        {
+            Ray ray = cam.ViewportPointToRay(new Vector3(viewportPos.x, viewportPos.y, 0f));
+            if (plane.Raycast(ray, out float enter))
+            {
+                return ray.GetPoint(enter);
+            }
+            return new Vector3(0f, 0f, fallbackZ);
+        }
+
         public static float ComputeMotionFactor(SensoryPreset preset)
         {
             return preset.mode switch
             {
-                SensoryMode.CalmaTotal => 0f,
-                SensoryMode.Equilibrado => 0.5f,
+                SensoryMode.CalmaTotal => 0.35f,
+                SensoryMode.Equilibrado => 0.60f,
                 _ => 1f
             };
         }
@@ -60,7 +187,7 @@ namespace HablaConmigo.Characters
         {
             return preset.mode switch
             {
-                SensoryMode.CalmaTotal => 0f,
+                SensoryMode.CalmaTotal => 0.45f,
                 SensoryMode.Equilibrado => Mathf.Clamp(preset.animationSpeed * 0.7f, 0.25f, 0.85f),
                 _ => Mathf.Max(0.25f, preset.animationSpeed)
             };
@@ -74,11 +201,21 @@ namespace HablaConmigo.Characters
             _motionFactor = ComputeMotionFactor(preset);
             _clipPlaybackSpeed = ComputeClipPlaybackSpeed(preset);
 
+            if (preset.mode == SensoryMode.CalmaTotal)
+            {
+                _hopTimer = 0f;
+            }
+
             if (_motionFactor <= 0f && visualBounceRoot != null)
             {
                 _hopTimer = 0f;
                 visualBounceRoot.localPosition = _baseLocalPosition;
                 visualBounceRoot.localScale = _baseLocalScale;
+            }
+
+            if (faceController != null)
+            {
+                faceController.ApplySensoryPreset(preset);
             }
 
             if (_motionController != null)
@@ -230,7 +367,7 @@ namespace HablaConmigo.Characters
                 return;
             }
 
-            if (_motionFactor > 0f)
+            if (_motionFactor > 0f && _currentPreset.mode != SensoryMode.CalmaTotal)
             {
                 _hopTimer = HopDurationSeconds;
             }

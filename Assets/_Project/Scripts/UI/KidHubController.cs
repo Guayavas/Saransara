@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HablaConmigo.Audio;
 using HablaConmigo.Characters;
 using HablaConmigo.Core;
 using HablaConmigo.Data;
@@ -178,6 +179,7 @@ namespace HablaConmigo.UI
 
             if (characterPresenter != null) characterPresenter.ApplySensoryPreset(preset);
             if (ambientScenery != null) ambientScenery.ApplySensoryPreset(preset);
+            AudioManager.Instance?.ApplySensoryPreset(preset);
             if (sensoryModeButtonLabel != null) sensoryModeButtonLabel.text = $"Modo: {FormatSensoryMode(_activeProfile.sensoryMode)}";
         }
 

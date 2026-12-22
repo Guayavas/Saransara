@@ -95,12 +95,12 @@ namespace HablaConmigo.Editor
                 }
             }
 
-            Assert(Mathf.Approximately(CharacterPresenter.ComputeMotionFactor(new SensoryPreset { mode = SensoryMode.Dinamico }), 1f),
-                "Dinámico debería usar motionFactor = 1.");
-            Assert(Mathf.Approximately(CharacterPresenter.ComputeMotionFactor(new SensoryPreset { mode = SensoryMode.Equilibrado }), 0.5f),
-                "Equilibrado debería usar motionFactor = 0.5.");
-            Assert(Mathf.Approximately(CharacterPresenter.ComputeMotionFactor(new SensoryPreset { mode = SensoryMode.CalmaTotal }), 0f),
-                "CalmaTotal debería pausar la animación (motionFactor = 0).");
+            float dynFactor = CharacterPresenter.ComputeMotionFactor(new SensoryPreset { mode = SensoryMode.Dinamico });
+            float eqFactor = CharacterPresenter.ComputeMotionFactor(new SensoryPreset { mode = SensoryMode.Equilibrado });
+            float calmFactor = CharacterPresenter.ComputeMotionFactor(new SensoryPreset { mode = SensoryMode.CalmaTotal });
+            Assert(Mathf.Approximately(dynFactor, 1f), "Dinámico debería usar motionFactor = 1.");
+            Assert(eqFactor > calmFactor && eqFactor < dynFactor, "Equilibrado debería estar entre CalmaTotal y Dinámico.");
+            Assert(calmFactor > 0f && calmFactor < eqFactor, "CalmaTotal debería conservar movimiento lento y suave (> 0 y < Equilibrado).");
 
             Debug.Log("[HablaConmigo] Auto-verificación Sprint 2 OK.");
         }

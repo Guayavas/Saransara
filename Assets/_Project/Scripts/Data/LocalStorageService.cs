@@ -11,6 +11,7 @@ namespace HablaConmigo.Data
         private const string FolderName = "habla_conmigo_data";
         private const string ProfilesFileName = "profiles.json";
         private const string ParentalConfigFileName = "parental_config.json";
+        private const string ActivityProgressFileName = "activity_progress.json";
 
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
 
@@ -18,6 +19,7 @@ namespace HablaConmigo.Data
 
         private string ProfilesPath => Path.Combine(DataDirectory, ProfilesFileName);
         private string ParentalConfigPath => Path.Combine(DataDirectory, ParentalConfigFileName);
+        private string ActivityProgressPath => Path.Combine(DataDirectory, ActivityProgressFileName);
 
         public LocalStorageService(string baseDirectory = null)
         {
@@ -62,6 +64,21 @@ namespace HablaConmigo.Data
         public void SaveParentalConfig(ParentalConfigData data)
         {
             SaveJson(ParentalConfigPath, data ?? new ParentalConfigData());
+        }
+
+        public ActivityProgressStoreData LoadActivityProgress()
+        {
+            var data = LoadJson<ActivityProgressStoreData>(ActivityProgressPath);
+            if (data.attempts == null)
+            {
+                data.attempts = new List<ActivityAttemptEntry>();
+            }
+            return data;
+        }
+
+        public void SaveActivityProgress(ActivityProgressStoreData data)
+        {
+            SaveJson(ActivityProgressPath, data ?? new ActivityProgressStoreData());
         }
 
         private static T LoadJson<T>(string path) where T : class, new()

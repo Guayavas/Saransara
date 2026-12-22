@@ -24,6 +24,10 @@ namespace HablaConmigo.Core
 
         public static bool GoToProfileSelect() => TryLoad(SceneNames.ProfileSelect);
         public static bool GoToKidHub() => TryLoad(SceneNames.KidHub);
+        public static bool GoToActivityCards() => TryLoad(SceneNames.ActivityCards);
+        public static bool GoToActivityMagicBox() => TryLoad(SceneNames.ActivityMagicBox);
+        public static bool GoToActivityBuildAction() => TryLoad(SceneNames.ActivityBuildAction);
+        public static bool GoToActivityStories() => TryLoad(SceneNames.ActivityStories);
         public static bool GoToCaregiverPanel() => TryLoad(SceneNames.CaregiverPanel);
     }
 }

@@ -3954,6 +3954,14 @@ MonoBehaviour:
   modelRoot: {fileID: 438103586}
   faceController: {fileID: 549115743}
   useRealModels: 1
+  useResponsiveViewportPlacement: 1
+  placementCamera: {fileID: 2120405479}
+  safeViewportAnchor: {x: 0.19, y: 0.15}
+  viewportDepthZ: 0
+  minHorizontalMarginNormalized: 0.03
+  maxCharacterWidthFraction: 0.25
+  referenceCharacterWorldWidth: 1.75
+  baseStageScale: 1
 --- !u!4 &1639906683
 Transform:
   m_ObjectHideFlags: 0

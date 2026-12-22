@@ -1,0 +1,307 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 095e512642c40994f913c4ccfe4a75f8, type: 3}
+  m_Name: Story_01_Pastel
+  m_EditorClassIdentifier: 
+  storyId: story_01_pastel
+  title: "\xA1Oh no, se cay\xF3 el pastel!"
+  subtitle: Emociones, pedir ayuda y resolver juntos
+  coverSprite: {fileID: 21300000, guid: f3257671fae701649bee7d159f7d7fcd, type: 3}
+  themeColor: {r: 0.9490196, g: 0.54901963, b: 0.49019608, a: 1}
+  backdropTheme: 0
+  skyTint: {r: 0.9764706, g: 0.9372549, b: 0.8784314, a: 1}
+  midTint: {r: 0.93333334, g: 0.85882354, b: 0.7647059, a: 1}
+  groundTint: {r: 0.85490197, g: 0.7529412, b: 0.6392157, a: 1}
+  steps:
+  - stepId: cake_01
+    stepTitle: El pastel listo
+    logCategory: 5
+    narrationText: "Hoy es una tarde especial. La ni\xF1a y Perrito llevan un pastel
+      rico hacia la mesa."
+    narrationAudio: {fileID: 0}
+    primaryCharacterId: nina
+    primaryAction: 2
+    primaryExpression: 1
+    secondaryCharacterId: perrito
+    secondaryAction: 2
+    secondaryExpression: 1
+    propId: pastel
+    propLabel: Pastel
+    propSprite: {fileID: 21300000, guid: f3257671fae701649bee7d159f7d7fcd, type: 3}
+    optionalPropPrefab: {fileID: 0}
+    oneStarTarget: 0
+    oneStarPrompt: Toca el pastel
+    oneStarIcon: {fileID: 21300000, guid: f3257671fae701649bee7d159f7d7fcd, type: 3}
+    twoStarPrompt: "\xBFQu\xE9 llevan a la mesa?"
+    twoStarOptions:
+    - id: pastel
+      displayWord: Pastel
+      icon: {fileID: 21300000, guid: f3257671fae701649bee7d159f7d7fcd, type: 3}
+      isCorrect: 1
+      gentleFeedback: "\xA1S\xED! Llevan un pastel muy rico."
+    - id: zapato
+      displayWord: Zapato
+      icon: {fileID: 21300000, guid: 4eb3d9570b6244d458a78ac914a77bfb, type: 3}
+      isCorrect: 0
+      gentleFeedback: El zapato no va en la mesa. Intentemos otra vez.
+    - id: llave
+      displayWord: Llave
+      icon: {fileID: 21300000, guid: 85f3de385cd1e2c4593a825c257ff34b, type: 3}
+      isCorrect: 0
+      gentleFeedback: "La llave abre la puerta. \xBFQu\xE9 se come?"
+    threeStarPrompt: Ordena el inicio
+    firstSlotLabel: "1\xBA"
+    secondSlotLabel: "2\xBA"
+    expectedFirstId: pastel
+    expectedSecondId: mesa
+    threeStarOptions:
+    - id: pastel
+      displayWord: Pastel
+      icon: {fileID: 21300000, guid: f3257671fae701649bee7d159f7d7fcd, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: mesa
+      displayWord: Mesa
+      icon: {fileID: 21300000, guid: 9d4c40086aa118c4db69ee6961d6c0e4, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: cama
+      displayWord: Cama
+      icon: {fileID: 21300000, guid: 1b7c20a60ae00434099a17d1f5e1148f, type: 3}
+      isCorrect: 0
+      gentleFeedback: 
+  - stepId: cake_02
+    stepTitle: "\xA1Ups, se cay\xF3!"
+    logCategory: 5
+    narrationText: "Oh no. Al dar un paso, el pastel se resbal\xF3 y cay\xF3 al suelo."
+    narrationAudio: {fileID: 0}
+    primaryCharacterId: nina
+    primaryAction: 5
+    primaryExpression: 2
+    secondaryCharacterId: perrito
+    secondaryAction: 5
+    secondaryExpression: 2
+    propId: plato
+    propLabel: Plato
+    propSprite: {fileID: 21300000, guid: 6f07618de43a37044b8a7a922acbb245, type: 3}
+    optionalPropPrefab: {fileID: 0}
+    oneStarTarget: 1
+    oneStarPrompt: "Toca a la ni\xF1a"
+    oneStarIcon: {fileID: 21300000, guid: fce58d1096e3b464c91b5b431f4dee19, type: 3}
+    twoStarPrompt: "\xBFC\xF3mo se siente la ni\xF1a?"
+    twoStarOptions:
+    - id: sorprendido
+      displayWord: Sorprendida
+      icon: {fileID: 21300000, guid: 96f578d2624a20349934c959208e857e, type: 3}
+      isCorrect: 1
+      gentleFeedback: "S\xED, se sorprendi\xF3 mucho cuando cay\xF3."
+    - id: dormir
+      displayWord: "Con sue\xF1o"
+      icon: {fileID: 21300000, guid: 22560ea11196e2242ae5a40248607db5, type: 3}
+      isCorrect: 0
+      gentleFeedback: "No tiene sue\xF1o ahora. Mira su cara."
+    - id: feliz
+      displayWord: Muy feliz
+      icon: {fileID: 21300000, guid: ad4d41f49def09742aabaabd518818e6, type: 3}
+      isCorrect: 0
+      gentleFeedback: Cuando algo se cae, casi siempre nos sorprendemos.
+    threeStarPrompt: "\xBFQu\xE9 pas\xF3 primero y despu\xE9s?"
+    firstSlotLabel: "1\xBA"
+    secondSlotLabel: "2\xBA"
+    expectedFirstId: caminar
+    expectedSecondId: sorprendido
+    threeStarOptions:
+    - id: caminar
+      displayWord: Caminar
+      icon: {fileID: 21300000, guid: 746e98e3d3fdc044f8b3810f49e98cf7, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: sorprendido
+      displayWord: Sorpresa
+      icon: {fileID: 21300000, guid: 96f578d2624a20349934c959208e857e, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: cantar
+      displayWord: Cantar
+      icon: {fileID: 21300000, guid: 752d6d512839c9b43a0c0e493c7deabc, type: 3}
+      isCorrect: 0
+      gentleFeedback: 
+  - stepId: cake_03
+    stepTitle: Respirar con calma
+    logCategory: 5
+    narrationText: "La ni\xF1a se siente triste. Perrito se acerca despacio y respira
+      tranquilo con ella."
+    narrationAudio: {fileID: 0}
+    primaryCharacterId: nina
+    primaryAction: 6
+    primaryExpression: 3
+    secondaryCharacterId: perrito
+    secondaryAction: 4
+    secondaryExpression: 4
+    propId: triste
+    propLabel: Triste
+    propSprite: {fileID: 21300000, guid: d1946e94db140e34b9a1a7bf89cc84be, type: 3}
+    optionalPropPrefab: {fileID: 0}
+    oneStarTarget: 2
+    oneStarPrompt: Toca a Perrito
+    oneStarIcon: {fileID: 21300000, guid: 99aeb50ba23dac44fbcfd38c412f24b2, type: 3}
+    twoStarPrompt: "\xBFQu\xE9 ayuda cuando estamos tristes?"
+    twoStarOptions:
+    - id: tranquilo
+      displayWord: Respirar tranquilo
+      icon: {fileID: 21300000, guid: 543c7bf2af563b245bfdaa7bf8a30dda, type: 3}
+      isCorrect: 1
+      gentleFeedback: Muy bien. Respirar tranquilo ayuda mucho.
+    - id: enojado
+      displayWord: Enojarse
+      icon: {fileID: 21300000, guid: 1faf92a9c5a161e44b3f3e180444de6b, type: 3}
+      isCorrect: 0
+      gentleFeedback: "Probemos algo que nos d\xE9 calma."
+    - id: correr
+      displayWord: "Correr r\xE1pido"
+      icon: {fileID: 21300000, guid: 5f2bdc3b1a777ad4e86d4a7a94df262c, type: 3}
+      isCorrect: 0
+      gentleFeedback: Mejor algo suave para sentirnos mejor.
+    threeStarPrompt: Completa la calma
+    firstSlotLabel: "1\xBA"
+    secondSlotLabel: "2\xBA"
+    expectedFirstId: triste
+    expectedSecondId: tranquilo
+    threeStarOptions:
+    - id: triste
+      displayWord: Triste
+      icon: {fileID: 21300000, guid: d1946e94db140e34b9a1a7bf89cc84be, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: tranquilo
+      displayWord: Tranquilo
+      icon: {fileID: 21300000, guid: 543c7bf2af563b245bfdaa7bf8a30dda, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: enojado
+      displayWord: Enojado
+      icon: {fileID: 21300000, guid: 1faf92a9c5a161e44b3f3e180444de6b, type: 3}
+      isCorrect: 0
+      gentleFeedback: 
+  - stepId: cake_04
+    stepTitle: Pedir ayuda
+    logCategory: 4
+    narrationText: "Podemos pedir ayuda a mam\xE1 y limpiar juntos con calma."
+    narrationAudio: {fileID: 0}
+    primaryCharacterId: nina
+    primaryAction: 1
+    primaryExpression: 4
+    secondaryCharacterId: perrito
+    secondaryAction: 4
+    secondaryExpression: 1
+    propId: mama
+    propLabel: Ayuda
+    propSprite: {fileID: 21300000, guid: 01154e536ca9ad543b052013f73f2724, type: 3}
+    optionalPropPrefab: {fileID: 0}
+    oneStarTarget: 0
+    oneStarPrompt: "Toca a mam\xE1"
+    oneStarIcon: {fileID: 21300000, guid: 01154e536ca9ad543b052013f73f2724, type: 3}
+    twoStarPrompt: "\xBFQu\xE9 pueden hacer ahora?"
+    twoStarOptions:
+    - id: ayudar
+      displayWord: Pedir ayuda
+      icon: {fileID: 21300000, guid: 7302e3d71370e2d469b18282df2b0f75, type: 3}
+      isCorrect: 1
+      gentleFeedback: "\xA1Excelente! Pedir ayuda nos hace sentir acompa\xF1ados."
+    - id: dormir
+      displayWord: Ir a dormir
+      icon: {fileID: 21300000, guid: 22560ea11196e2242ae5a40248607db5, type: 3}
+      isCorrect: 0
+      gentleFeedback: "Todav\xEDa falta resolver lo del pastel."
+    - id: zapato
+      displayWord: Esconderse
+      icon: {fileID: 21300000, guid: 4eb3d9570b6244d458a78ac914a77bfb, type: 3}
+      isCorrect: 0
+      gentleFeedback: No hace falta esconderse. Podemos pedir ayuda.
+    threeStarPrompt: Arma el paso de equipo
+    firstSlotLabel: "1\xBA"
+    secondSlotLabel: "2\xBA"
+    expectedFirstId: pedir
+    expectedSecondId: lavar
+    threeStarOptions:
+    - id: pedir
+      displayWord: Pedir ayuda
+      icon: {fileID: 21300000, guid: e75d4666653458045b7ce3df8c00301d, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: lavar
+      displayWord: Limpiar
+      icon: {fileID: 21300000, guid: aa578045abecf5c45ab096ad528ad084, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: saltar
+      displayWord: Saltar
+      icon: {fileID: 21300000, guid: edcf3e4c926fe204ab953af145e3d218, type: 3}
+      isCorrect: 0
+      gentleFeedback: 
+  - stepId: cake_05
+    stepTitle: "Una rica soluci\xF3n"
+    logCategory: 5
+    narrationText: "Juntos preparan fruta fresca con galletas. Ahora todos est\xE1n
+      contentos y tranquilos."
+    narrationAudio: {fileID: 0}
+    primaryCharacterId: nina
+    primaryAction: 3
+    primaryExpression: 1
+    secondaryCharacterId: perrito
+    secondaryAction: 3
+    secondaryExpression: 1
+    propId: fresa
+    propLabel: Fruta
+    propSprite: {fileID: 21300000, guid: 0c3d90e5bb6d9224e9d5e29838a09b28, type: 3}
+    optionalPropPrefab: {fileID: 0}
+    oneStarTarget: 0
+    oneStarPrompt: Toca la fresa
+    oneStarIcon: {fileID: 21300000, guid: 0c3d90e5bb6d9224e9d5e29838a09b28, type: 3}
+    twoStarPrompt: "\xBFC\xF3mo se sienten ahora?"
+    twoStarOptions:
+    - id: feliz
+      displayWord: Felices
+      icon: {fileID: 21300000, guid: ad4d41f49def09742aabaabd518818e6, type: 3}
+      isCorrect: 1
+      gentleFeedback: "\xA1S\xED! Encontraron una soluci\xF3n juntos."
+    - id: asustado
+      displayWord: Asustados
+      icon: {fileID: 21300000, guid: 190fb986e71f2b24081aa342ffe9ce43, type: 3}
+      isCorrect: 0
+      gentleFeedback: "Ahora ya est\xE1 todo tranquilo."
+    - id: triste
+      displayWord: Tristes
+      icon: {fileID: 21300000, guid: d1946e94db140e34b9a1a7bf89cc84be, type: 3}
+      isCorrect: 0
+      gentleFeedback: "Mira sus sonrisas. Ya est\xE1n mejor."
+    threeStarPrompt: Cierra la historia
+    firstSlotLabel: "1\xBA"
+    secondSlotLabel: "2\xBA"
+    expectedFirstId: compartir
+    expectedSecondId: feliz
+    threeStarOptions:
+    - id: compartir
+      displayWord: Galletas
+      icon: {fileID: 21300000, guid: 4125d6ee660b6054b8d755d6990c4256, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: feliz
+      displayWord: Feliz
+      icon: {fileID: 21300000, guid: ad4d41f49def09742aabaabd518818e6, type: 3}
+      isCorrect: 1
+      gentleFeedback: 
+    - id: enojado
+      displayWord: Enojado
+      icon: {fileID: 21300000, guid: 1faf92a9c5a161e44b3f3e180444de6b, type: 3}
+      isCorrect: 0
+      gentleFeedback: 
