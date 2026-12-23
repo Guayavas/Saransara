@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HablaConmigo.Audio;
 using HablaConmigo.Caregiver;
 using HablaConmigo.Core;
 using HablaConmigo.Data;
@@ -18,6 +19,11 @@ namespace HablaConmigo.UI
         [Header("Caregiver First-Time Guide")]
         [SerializeField] private GameObject guideModalRoot;
         [SerializeField] private CooldownButton guideConfirmButton;
+
+        [Header("Quick Guide & Guided Tour (QA-4)")]
+        [SerializeField] private CooldownButton quickGuideButton;
+        [SerializeField] private QuickGuideController quickGuideController;
+        [SerializeField] private GuidedTourController guidedTourController;
 
         [Header("Profiles List")]
         [SerializeField] private Transform profileListContainer;
@@ -75,17 +81,42 @@ namespace HablaConmigo.UI
                 parentalGate.Initialize(_storage, ShowGuideModal);
             }
 
-            if (guideModalRoot != null)
+            if (quickGuideController != null)
             {
-                guideModalRoot.SetActive(!_parentalConfig.hasSeenCaregiverGuide);
+                quickGuideController.Configure(HandleStartTourFromGuide, HandleGuideConfirmed);
             }
 
             RefreshProfileList();
+
+            SensoryMode initialMode = ResolveInitialSensoryMode();
+            AudioManager.EnsureInstance().ApplySensoryMode(initialMode);
+
+            if (!_parentalConfig.hasSeenCaregiverGuide)
+            {
+                if (quickGuideController != null)
+                {
+                    quickGuideController.Open(0);
+                }
+                else if (guideModalRoot != null)
+                {
+                    guideModalRoot.SetActive(true);
+                }
+            }
+            else if (guideModalRoot != null)
+            {
+                guideModalRoot.SetActive(false);
+            }
+
+            if (_parentalConfig.hasSeenCaregiverGuide && !_parentalConfig.hasCompletedHomeTour && guidedTourController != null)
+            {
+                StartHomeTour();
+            }
         }
 
         private void BindButtons()
         {
             if (guideConfirmButton != null) guideConfirmButton.onClick.AddListener(HandleGuideConfirmed);
+            if (quickGuideButton != null) quickGuideButton.onClick.AddListener(() => ShowGuideModal());
             if (openCreateProfileButton != null) openCreateProfileButton.onClick.AddListener(OpenCreateModal);
             if (caregiverZoneButton != null) caregiverZoneButton.onClick.AddListener(OpenCaregiverZone);
 
@@ -100,6 +131,11 @@ namespace HablaConmigo.UI
 
         private void ShowGuideModal()
         {
+            if (quickGuideController != null)
+            {
+                quickGuideController.Open(0);
+                return;
+            }
             if (guideModalRoot != null) guideModalRoot.SetActive(true);
         }
 
@@ -109,6 +145,54 @@ namespace HablaConmigo.UI
             _parentalConfig.hasSeenCaregiverGuide = true;
             _storage.SaveParentalConfig(_parentalConfig);
             if (guideModalRoot != null) guideModalRoot.SetActive(false);
+
+            if (!_parentalConfig.hasCompletedHomeTour && guidedTourController != null && !guidedTourController.IsActive)
+            {
+                StartHomeTour();
+            }
+        }
+
+        private void HandleStartTourFromGuide()
+        {
+            _parentalConfig = _storage.LoadParentalConfig();
+            if (!_parentalConfig.hasSeenCaregiverGuide)
+            {
+                _parentalConfig.hasSeenCaregiverGuide = true;
+                _storage.SaveParentalConfig(_parentalConfig);
+            }
+            StartHomeTour();
+        }
+
+        private void StartHomeTour()
+        {
+            if (guidedTourController == null) return;
+            guidedTourController.StartTour(
+                ResolveInitialSensoryMode(),
+                () =>
+                {
+                    _parentalConfig = _storage.LoadParentalConfig();
+                    _parentalConfig.hasCompletedHomeTour = true;
+                    _storage.SaveParentalConfig(_parentalConfig);
+                },
+                stepIdx =>
+                {
+                    if (stepIdx == 1 && _spawnedCards.Count > 0 && _spawnedCards[0] != null)
+                    {
+                        var starView = _spawnedCards[0].GetComponentInChildren<StarIndicatorView>();
+                        if (starView != null) return starView.GetComponent<RectTransform>();
+                    }
+                    return null;
+                });
+        }
+
+        private SensoryMode ResolveInitialSensoryMode()
+        {
+            if (_profilesStore?.profiles != null && _profilesStore.profiles.Count > 0)
+            {
+                ChildProfileData last = _profilesStore.profiles.Find(p => p.id == _profilesStore.lastSelectedProfileId) ?? _profilesStore.profiles[0];
+                if (last != null) return last.sensoryMode;
+            }
+            return SensoryMode.Dinamico;
         }
 
         private void OpenCaregiverZone()

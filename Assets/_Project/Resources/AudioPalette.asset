@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 848f9df6a552db446a93a8e53a9116f0, type: 3}
+  m_Name: AudioPalette
+  m_EditorClassIdentifier: 
+  hubMusic: {fileID: 8300000, guid: 023f4bf5fca8c8d44a1eafbeae15805a, type: 3}
+  cardsMusic: {fileID: 8300000, guid: 016a5c225bc1f8f4dbc477f4cacbf94f, type: 3}
+  magicBoxMusic: {fileID: 8300000, guid: e2b56fd2a5f59d442a68c4d2e9aef586, type: 3}
+  buildActionMusic: {fileID: 8300000, guid: fae9721920e07be4196f5e59e98cc5c9, type: 3}
+  storiesMusic: {fileID: 8300000, guid: b2893adc70bc93145bcc0068e464cc79, type: 3}
+  buttonClickClip: {fileID: 8300000, guid: 5778969a677658440ace125931036514, type: 3}
+  successClip: {fileID: 8300000, guid: 8c6d0e343bf08624d87a6a8bbced0f97, type: 3}
+  openClip: {fileID: 8300000, guid: 8e36a20d925eed34d8180beef561ad30, type: 3}
+  celebrationFanfareClip: {fileID: 8300000, guid: 241d92fb255f26845a3314a324d16daa, type: 3}
+  baseMusicVolume: 0.22
+  duckedMusicMultiplier: 0.28
+  crossfadeSeconds: 0.85

@@ -9,6 +9,16 @@ namespace HablaConmigo.Audio
     {
         public static AudioManager Instance { get; private set; }
 
+        public const string DefaultPaletteResourcePath = "AudioPalette";
+        private const float DefaultBaseMusicVolume = 0.22f;
+        private const float DefaultDuckMultiplier = 0.28f;
+        private const float DefaultCrossfadeSeconds = 0.85f;
+        private const float DuckDownSpeed = 7.5f;
+        private const float DuckUpSpeed = 2.6f;
+
+        [Header("Centralized Audio Palette (auto-loaded from Resources/AudioPalette if empty)")]
+        [SerializeField] private AudioPaletteSO audioPalette;
+
         [Header("Optional Soft SFX Clips (generated procedurally if empty)")]
         [SerializeField] private AudioClip tapClip;
         [SerializeField] private AudioClip successClip;
@@ -16,8 +26,20 @@ namespace HablaConmigo.Audio
 
         private AudioSource _voiceSource;
         private AudioSource _sfxSource;
+        private AudioSource _musicSourceA;
+        private AudioSource _musicSourceB;
+        private AudioSource _activeMusicSource;
+        private AudioSource _outgoingMusicSource;
+
         private float _voiceVolume = 1f;
         private float _sfxVolume = 0.42f;
+        private float _buttonSfxVolume = 0.36f;
+        private float _musicTargetBaseVolume = DefaultBaseMusicVolume;
+        private float _duckFactor = 1f;
+        private float _crossfadeProgress = 1f;
+        private float _crossfadeDuration = DefaultCrossfadeSeconds;
+        private float _lastUiClickTime = float.NegativeInfinity;
+        private AudioClip _currentMusicClip;
         private SensoryMode _currentMode = SensoryMode.Dinamico;
 
         public SensoryMode CurrentSensoryMode => _currentMode;
@@ -44,6 +66,20 @@ namespace HablaConmigo.Audio
             SensoryMode.CalmaTotal => 0f,
             SensoryMode.Equilibrado => 0.24f,
             _ => 0.42f
+        };
+
+        public static float ComputeButtonSfxVolume(SensoryMode mode) => mode switch
+        {
+            SensoryMode.CalmaTotal => 0f,
+            SensoryMode.Equilibrado => 0.20f,
+            _ => 0.36f
+        };
+
+        public static float ComputeMusicVolume(SensoryMode mode, float baseVolume) => mode switch
+        {
+            SensoryMode.CalmaTotal => 0f,
+            SensoryMode.Equilibrado => Mathf.Max(0f, baseVolume) * 0.48f,
+            _ => Mathf.Max(0f, baseVolume)
         };
 
         public static float ComputeVoiceVolume(SensoryMode mode) => mode switch
@@ -79,9 +115,54 @@ namespace HablaConmigo.Audio
             _sfxSource.playOnAwake = false;
             _sfxSource.spatialBlend = 0f;
 
+            _musicSourceA = CreateMusicSource();
+            _musicSourceB = CreateMusicSource();
+            _activeMusicSource = _musicSourceA;
+            _outgoingMusicSource = _musicSourceB;
+
+            if (audioPalette == null)
+            {
+                audioPalette = Resources.Load<AudioPaletteSO>(DefaultPaletteResourcePath);
+            }
+
             EnsureFallbackClips();
             ApplySensoryMode(_currentMode);
             SceneManager.activeSceneChanged += HandleActiveSceneChanged;
+        }
+
+        private void Start()
+        {
+            PlayMusicForScene(SceneManager.GetActiveScene().name);
+        }
+
+        private void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            float duckTarget = IsVoicePlaying
+                ? (audioPalette != null ? audioPalette.duckedMusicMultiplier : DefaultDuckMultiplier)
+                : 1f;
+            float duckSpeed = IsVoicePlaying ? DuckDownSpeed : DuckUpSpeed;
+            _duckFactor = Mathf.MoveTowards(_duckFactor, duckTarget, dt * duckSpeed);
+
+            if (_crossfadeProgress < 1f)
+            {
+                _crossfadeProgress = Mathf.Clamp01(_crossfadeProgress + dt / Mathf.Max(0.05f, _crossfadeDuration));
+                if (_crossfadeProgress >= 1f && _outgoingMusicSource != null && _outgoingMusicSource.isPlaying)
+                {
+                    _outgoingMusicSource.Stop();
+                    _outgoingMusicSource.clip = null;
+                }
+            }
+
+            float targetMusicVol = _musicTargetBaseVolume * _duckFactor;
+            if (_activeMusicSource != null)
+            {
+                _activeMusicSource.volume = targetMusicVol * _crossfadeProgress;
+            }
+            if (_outgoingMusicSource != null && _outgoingMusicSource.isPlaying)
+            {
+                _outgoingMusicSource.volume = targetMusicVol * (1f - _crossfadeProgress);
+            }
         }
 
         private void OnDestroy()
@@ -103,6 +184,24 @@ namespace HablaConmigo.Audio
             {
                 StopVoice();
             }
+            PlayMusicForScene(newScene.name);
+        }
+
+        private AudioSource CreateMusicSource()
+        {
+            var src = gameObject.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            src.loop = true;
+            src.spatialBlend = 0f;
+            src.volume = 0f;
+            return src;
+        }
+
+        public void SetPalette(AudioPaletteSO palette)
+        {
+            audioPalette = palette;
+            ApplySensoryMode(_currentMode);
+            PlayMusicForScene(SceneManager.GetActiveScene().name);
         }
 
         public void ApplySensoryPreset(SensoryPreset preset)
@@ -115,8 +214,51 @@ namespace HablaConmigo.Audio
             _currentMode = mode;
             _voiceVolume = ComputeVoiceVolume(mode);
             _sfxVolume = ComputeSfxVolume(mode);
+            _buttonSfxVolume = ComputeButtonSfxVolume(mode);
+
+            float paletteBase = audioPalette != null ? audioPalette.baseMusicVolume : DefaultBaseMusicVolume;
+            _musicTargetBaseVolume = ComputeMusicVolume(mode, paletteBase);
+            _crossfadeDuration = audioPalette != null ? Mathf.Max(0.1f, audioPalette.crossfadeSeconds) : DefaultCrossfadeSeconds;
+
             if (_voiceSource != null) _voiceSource.volume = _voiceVolume;
             if (_sfxSource != null) _sfxSource.volume = _sfxVolume;
+
+            if (_musicTargetBaseVolume <= 0.0001f)
+            {
+                if (_activeMusicSource != null) _activeMusicSource.volume = 0f;
+                if (_outgoingMusicSource != null) _outgoingMusicSource.volume = 0f;
+            }
+        }
+
+        public void PlayMusicForScene(string sceneName)
+        {
+            AudioClip nextClip = audioPalette != null ? audioPalette.GetMusicForScene(sceneName) : null;
+            if (nextClip == _currentMusicClip && _activeMusicSource != null && (_activeMusicSource.isPlaying || nextClip == null))
+            {
+                return;
+            }
+
+            _currentMusicClip = nextClip;
+            _crossfadeDuration = audioPalette != null ? Mathf.Max(0.1f, audioPalette.crossfadeSeconds) : DefaultCrossfadeSeconds;
+
+            AudioSource prevActive = _activeMusicSource;
+            _activeMusicSource = _outgoingMusicSource;
+            _outgoingMusicSource = prevActive;
+            _crossfadeProgress = 0f;
+
+            if (_activeMusicSource != null)
+            {
+                _activeMusicSource.clip = nextClip;
+                _activeMusicSource.volume = 0f;
+                if (nextClip != null)
+                {
+                    _activeMusicSource.Play();
+                }
+                else
+                {
+                    _activeMusicSource.Stop();
+                }
+            }
         }
 
         public void SpeakCard(WordCardSO card)
@@ -162,9 +304,31 @@ namespace HablaConmigo.Audio
             NativeTTSBridge.Stop();
         }
 
-        public void PlayTap() => PlaySfx(tapClip);
-        public void PlaySuccess() => PlaySfx(successClip);
-        public void PlayOpen() => PlaySfx(openClip);
+        public void PlayButtonClick()
+        {
+            AudioClip clip = audioPalette != null && audioPalette.buttonClickClip != null
+                ? audioPalette.buttonClickClip
+                : tapClip;
+            if (clip == null || _sfxSource == null || _buttonSfxVolume <= 0.001f) return;
+
+            _lastUiClickTime = Time.unscaledTime;
+            _sfxSource.PlayOneShot(clip, _buttonSfxVolume);
+        }
+
+        public void PlayTap()
+        {
+            if (Time.unscaledTime - _lastUiClickTime < 0.06f) return;
+            PlaySfx(audioPalette != null && audioPalette.buttonClickClip != null ? audioPalette.buttonClickClip : tapClip);
+        }
+
+        public void PlaySuccess() =>
+            PlaySfx(audioPalette != null && audioPalette.successClip != null ? audioPalette.successClip : successClip);
+
+        public void PlayOpen() =>
+            PlaySfx(audioPalette != null && audioPalette.openClip != null ? audioPalette.openClip : openClip);
+
+        public void PlayCelebrationFanfare() =>
+            PlaySfx(audioPalette != null && audioPalette.celebrationFanfareClip != null ? audioPalette.celebrationFanfareClip : successClip);
 
         private void PlaySfx(AudioClip clip)
         {

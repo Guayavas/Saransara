@@ -27,6 +27,9 @@ namespace HablaConmigo.UI
         [SerializeField] private TextMeshProUGUI sensoryModeButtonLabel;
         [SerializeField] private CooldownButton caregiverZoneButton;
         [SerializeField] private ParentalGateController parentalGate;
+        [SerializeField] private CooldownButton quickGuideButton;
+        [SerializeField] private QuickGuideController quickGuideController;
+        [SerializeField] private GuidedTourController guidedTourController;
 
         [Header("Stage & Cast")]
         [SerializeField] private CharacterPresenter characterPresenter;
@@ -135,7 +138,18 @@ namespace HablaConmigo.UI
 
             if (parentalGate != null)
             {
-                parentalGate.Initialize(_storage, null);
+                parentalGate.Initialize(_storage, () => quickGuideController?.Open(3));
+            }
+
+            if (quickGuideController != null)
+            {
+                quickGuideController.Configure(() => guidedTourController?.StartTour(_activeProfile.sensoryMode));
+            }
+
+            if (quickGuideButton != null)
+            {
+                quickGuideButton.onClick.RemoveAllListeners();
+                quickGuideButton.onClick.AddListener(() => quickGuideController?.Open(0));
             }
 
             if (caregiverZoneButton != null)
@@ -205,7 +219,7 @@ namespace HablaConmigo.UI
 
             if (characterPresenter != null) characterPresenter.ApplySensoryPreset(preset);
             if (ambientScenery != null) ambientScenery.ApplySensoryPreset(preset);
-            AudioManager.Instance?.ApplySensoryPreset(preset);
+            AudioManager.EnsureInstance().ApplySensoryPreset(preset);
             if (sensoryModeButtonLabel != null) sensoryModeButtonLabel.text = $"Modo: {FormatSensoryMode(_activeProfile.sensoryMode)}";
         }
 

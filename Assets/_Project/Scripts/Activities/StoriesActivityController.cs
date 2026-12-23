@@ -79,6 +79,7 @@ namespace HablaConmigo.Activities
 
         [Header("Warm Completion Screen")]
         [SerializeField] private GameObject completionPanelRoot;
+        [SerializeField] private LevelCelebrationOverlay celebrationOverlay;
         [SerializeField] private TextMeshProUGUI completionSubtitleText;
         [SerializeField] private CooldownButton backToStoriesButton;
         [SerializeField] private CooldownButton returnHubButton;
@@ -265,6 +266,7 @@ namespace HablaConmigo.Activities
             if (storySelectPanelRoot != null) storySelectPanelRoot.SetActive(true);
             if (storyPlayerPanelRoot != null) storyPlayerPanelRoot.SetActive(false);
             if (completionPanelRoot != null) completionPanelRoot.SetActive(false);
+            if (celebrationOverlay != null) celebrationOverlay.Hide();
             if (progressBarRoot != null) progressBarRoot.SetActive(false);
             if (propContainer != null)
             {
@@ -290,6 +292,7 @@ namespace HablaConmigo.Activities
 
             if (storySelectPanelRoot != null) storySelectPanelRoot.SetActive(false);
             if (completionPanelRoot != null) completionPanelRoot.SetActive(false);
+            if (celebrationOverlay != null) celebrationOverlay.Hide();
             if (storyPlayerPanelRoot != null) storyPlayerPanelRoot.SetActive(true);
             if (progressBarRoot != null) progressBarRoot.SetActive(true);
             if (propContainer != null) propContainer.gameObject.SetActive(true);
@@ -761,10 +764,17 @@ namespace HablaConmigo.Activities
                     : "¡Gracias por leer juntos!";
             }
 
-            AudioManager.EnsureInstance().PlaySuccess();
             AudioManager.EnsureInstance().SpeakText("Fin del cuento. Qué bien lo pasamos juntos.", null);
-            primaryActor?.PlayAction(CharacterAction.Celebrate, 2.2f, FaceExpression.Feliz);
-            secondaryActor?.PlayAction(CharacterAction.Celebrate, 2.2f, FaceExpression.Feliz);
+            if (celebrationOverlay != null)
+            {
+                celebrationOverlay.Play(_activePreset, "¡Fin del cuento!", primaryActor, secondaryActor);
+            }
+            else
+            {
+                AudioManager.EnsureInstance().PlaySuccess();
+                primaryActor?.PlayAction(CharacterAction.Celebrate, 2.2f, FaceExpression.Feliz);
+                secondaryActor?.PlayAction(CharacterAction.Celebrate, 2.2f, FaceExpression.Feliz);
+            }
         }
 
         private void ApplyActor(CharacterPresenter presenter, string characterId, CharacterAction action, FaceExpression expression)

@@ -31,6 +31,11 @@ namespace HablaConmigo.Caregiver
         [SerializeField] private TextMeshProUGUI activeProfileNameText;
         [SerializeField] private StarIndicatorView activeProfileStars;
 
+        [Header("Quick Guide & Guided Tour (QA-4)")]
+        [SerializeField] private CooldownButton quickGuideButton;
+        [SerializeField] private QuickGuideController quickGuideController;
+        [SerializeField] private GuidedTourController guidedTourController;
+
         [Header("Tabs")]
         [SerializeField] private CooldownButton tabCardsButton;
         [SerializeField] private TextMeshProUGUI tabCardsLabel;
@@ -113,6 +118,16 @@ namespace HablaConmigo.Caregiver
             BindControls();
             SelectTab(0);
             RefreshActiveProfileView();
+
+            if (quickGuideController != null)
+            {
+                quickGuideController.Configure(StartCaregiverTour);
+            }
+
+            if (!_parentalConfig.hasCompletedCaregiverTour && guidedTourController != null)
+            {
+                StartCaregiverTour();
+            }
         }
 
         private void Update()
@@ -171,6 +186,7 @@ namespace HablaConmigo.Caregiver
 
             if (prevProfileButton != null) prevProfileButton.onClick.AddListener(() => CycleProfile(-1));
             if (nextProfileButton != null) nextProfileButton.onClick.AddListener(() => CycleProfile(1));
+            if (quickGuideButton != null) quickGuideButton.onClick.AddListener(() => quickGuideController?.Open(3));
 
             if (tabCardsButton != null) tabCardsButton.onClick.AddListener(() => SelectTab(0));
             if (tabProgressButton != null) tabProgressButton.onClick.AddListener(() => SelectTab(1));
@@ -566,6 +582,25 @@ namespace HablaConmigo.Caregiver
         }
 
         #endregion
+
+        private void StartCaregiverTour()
+        {
+            if (guidedTourController == null) return;
+            SensoryMode mode = ActiveProfile != null ? ActiveProfile.sensoryMode : SensoryMode.Dinamico;
+            guidedTourController.StartTour(
+                mode,
+                () =>
+                {
+                    _parentalConfig = _storage.LoadParentalConfig();
+                    _parentalConfig.hasCompletedCaregiverTour = true;
+                    _storage.SaveParentalConfig(_parentalConfig);
+                },
+                null,
+                tabIdx =>
+                {
+                    if (tabIdx >= 0) SelectTab(tabIdx);
+                });
+        }
 
         private void ShowToast(string message)
         {

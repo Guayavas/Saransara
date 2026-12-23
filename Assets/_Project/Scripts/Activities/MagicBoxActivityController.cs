@@ -53,6 +53,7 @@ namespace HablaConmigo.Activities
 
         [Header("Round Completion Panel (no score/error counter shown to child)")]
         [SerializeField] private GameObject completionPanelRoot;
+        [SerializeField] private LevelCelebrationOverlay celebrationOverlay;
         [SerializeField] private CooldownButton playAgainButton;
         [SerializeField] private CooldownButton returnHubButton;
 
@@ -266,6 +267,7 @@ namespace HablaConmigo.Activities
             _openedInRound = 0;
             _usedTargetsInRound.Clear();
             if (completionPanelRoot != null) completionPanelRoot.SetActive(false);
+            if (celebrationOverlay != null) celebrationOverlay.Hide();
             if (magicBoxProp != null) magicBoxProp.gameObject.SetActive(true);
             if (boxTapButton != null) boxTapButton.gameObject.SetActive(true);
             if (repeatHintButton != null) repeatHintButton.interactable = true;
@@ -298,9 +300,16 @@ namespace HablaConmigo.Activities
             if (repeatHintButton != null) repeatHintButton.interactable = false;
             if (completionPanelRoot != null) completionPanelRoot.SetActive(true);
 
-            AudioManager.EnsureInstance().PlaySuccess();
             SetSpeech("¡Excelente trabajo! Abriste las 5 sorpresas.");
-            ReactCharacter(CharacterAction.Celebrate, 2.2f, FaceExpression.Feliz);
+            if (celebrationOverlay != null)
+            {
+                celebrationOverlay.Play(_activePreset, "¡Excelente trabajo!", characterPresenter);
+            }
+            else
+            {
+                AudioManager.EnsureInstance().PlaySuccess();
+                ReactCharacter(CharacterAction.Celebrate, 2.2f, FaceExpression.Feliz);
+            }
         }
 
         private void StartNextSurprise()

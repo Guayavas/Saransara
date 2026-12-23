@@ -65,9 +65,23 @@ namespace HablaConmigo.Activities
         [SerializeField] private WordCardButtonView[] playOptionSlots;
         [SerializeField] private CooldownButton nextRoundButton;
 
+        [Header("Round Progress & Completion")]
+        [SerializeField, Min(1)] private int cardsPerSession = 8;
+        [SerializeField] private TextMeshProUGUI roundProgressText;
+        [SerializeField] private Image[] progressIndicators;
+        [SerializeField] private Sprite progressFilledSprite;
+        [SerializeField] private Sprite progressEmptySprite;
+        [SerializeField] private GameObject completionPanelRoot;
+        [SerializeField] private TextMeshProUGUI completionSubtitleText;
+        [SerializeField] private CooldownButton playAgainButton;
+        [SerializeField] private CooldownButton returnHubButton;
+        [SerializeField] private LevelCelebrationOverlay celebrationOverlay;
+
         [Header("Data")]
         [SerializeField] private WordCardCatalogSO cardCatalog;
         [SerializeField] private SensoryPresetsSO fallbackSensoryPresets;
+
+        private static readonly Color ProgressEmptyColor = new Color(0.173f, 0.227f, 0.278f, 0.24f);
 
         private readonly List<WordCardSO> _categoryCards = new List<WordCardSO>();
         private readonly List<WordCardSO> _customCards = new List<WordCardSO>();
@@ -86,7 +100,16 @@ namespace HablaConmigo.Activities
         private bool _roundResolved;
         private bool _inverseRound;
         private int _threeStarRoundCount;
+        private int _completedCardsInSession;
+        private bool _sessionCompleted;
+        private readonly HashSet<string> _exploredCardIdsInSession = new HashSet<string>();
         private Coroutine _advanceCoroutine;
+        private Coroutine _exploreCompleteCoroutine;
+
+        public static int ClampCardsPerSession(int configured) => Mathf.Clamp(configured, 1, 20);
+
+        public static bool IsSessionComplete(int completed, int limit) =>
+            completed >= ClampCardsPerSession(limit);
 
         public static int GetChoiceCountForLevel(StarLevel level, bool inverseMode) => level switch
         {
@@ -114,6 +137,11 @@ namespace HablaConmigo.Activities
             {
                 starIndicator.SetLevel(_activeProfile.starLevel);
             }
+
+            cardsPerSession = ClampCardsPerSession(cardsPerSession);
+            if (completionPanelRoot != null) completionPanelRoot.SetActive(false);
+            if (celebrationOverlay != null) celebrationOverlay.Hide();
+            UpdateSessionProgressUI();
 
             SetCategory(WordCategory.Familia, false);
             SetMode(CardsMode.Explore);
@@ -240,13 +268,41 @@ namespace HablaConmigo.Activities
                 nextRoundButton.onClick.AddListener(() =>
                 {
                     CancelPendingRoundAdvance();
-                    StartNextPlayRound();
+                    if (IsSessionComplete(_completedCardsInSession, cardsPerSession))
+                    {
+                        ShowSessionCompletion();
+                    }
+                    else
+                    {
+                        StartNextPlayRound();
+                    }
+                });
+            }
+
+            if (playAgainButton != null)
+            {
+                playAgainButton.onClick.RemoveAllListeners();
+                playAgainButton.onClick.AddListener(() =>
+                {
+                    AudioManager.EnsureInstance().PlayTap();
+                    RestartSession();
+                });
+            }
+
+            if (returnHubButton != null)
+            {
+                returnHubButton.onClick.RemoveAllListeners();
+                returnHubButton.onClick.AddListener(() =>
+                {
+                    AudioManager.Instance?.StopVoice();
+                    SceneRouter.GoToKidHub();
                 });
             }
         }
 
         private void SetMode(CardsMode newMode)
         {
+            if (_sessionCompleted) return;
             CancelPendingRoundAdvance();
             _mode = newMode;
 
@@ -278,6 +334,7 @@ namespace HablaConmigo.Activities
 
         private void SetCategory(WordCategory category, bool refreshActiveMode)
         {
+            if (_sessionCompleted && refreshActiveMode) return;
             CancelPendingRoundAdvance();
             _activeCategory = category;
             _pageIndex = 0;
@@ -404,7 +461,7 @@ namespace HablaConmigo.Activities
 
         private void HandleExploreCardClicked(WordCardSO card, WordCardButtonView view)
         {
-            if (card == null) return;
+            if (_sessionCompleted || card == null) return;
 
             if (_lastHighlightedExploreSlot != null && _lastHighlightedExploreSlot != view)
             {
@@ -427,6 +484,24 @@ namespace HablaConmigo.Activities
                 ? CharacterAction.Celebrate
                 : CharacterAction.Talk;
             ReactCharacter(reaction, 1.35f, FaceExpression.Feliz);
+
+            if (_exploredCardIdsInSession.Add(card.id))
+            {
+                _completedCardsInSession = Mathf.Min(ClampCardsPerSession(cardsPerSession), _completedCardsInSession + 1);
+                _logger.RecordAttempt(
+                    _activeProfile.id,
+                    ActivityModuleId.TarjetasVivas,
+                    card.category,
+                    card.id,
+                    _activeProfile.starLevel,
+                    true);
+                UpdateSessionProgressUI();
+
+                if (IsSessionComplete(_completedCardsInSession, cardsPerSession))
+                {
+                    _exploreCompleteCoroutine = StartCoroutine(FinishExploreSessionAfterVoice());
+                }
+            }
         }
 
         private void StartNextPlayRound()
@@ -548,6 +623,9 @@ namespace HablaConmigo.Activities
             if (isCorrect)
             {
                 _roundResolved = true;
+                _completedCardsInSession = Mathf.Min(ClampCardsPerSession(cardsPerSession), _completedCardsInSession + 1);
+                UpdateSessionProgressUI();
+
                 if (view != null) view.SetHighlighted(true, SuccessGreen, true);
                 if (playOptionSlots != null)
                 {
@@ -561,7 +639,17 @@ namespace HablaConmigo.Activities
                 SetSpeech($"¡Muy bien! Encontraste {_targetCard.displayWord}.");
                 ReactCharacter(CharacterAction.Celebrate, 1.5f, FaceExpression.Feliz);
 
-                if (nextRoundButton != null) nextRoundButton.gameObject.SetActive(true);
+                if (nextRoundButton != null)
+                {
+                    nextRoundButton.gameObject.SetActive(true);
+                    var nextLbl = nextRoundButton.GetComponentInChildren<TextMeshProUGUI>();
+                    if (nextLbl != null)
+                    {
+                        nextLbl.text = IsSessionComplete(_completedCardsInSession, cardsPerSession)
+                            ? "Ver final"
+                            : "Siguiente palabra >";
+                    }
+                }
                 _advanceCoroutine = StartCoroutine(AdvanceRoundAfterDelay());
                 return;
             }
@@ -576,9 +664,93 @@ namespace HablaConmigo.Activities
         {
             yield return new WaitForSeconds(NextRoundDelaySeconds);
             _advanceCoroutine = null;
-            if (_mode == CardsMode.Play)
+            if (IsSessionComplete(_completedCardsInSession, cardsPerSession))
+            {
+                ShowSessionCompletion();
+            }
+            else if (_mode == CardsMode.Play)
             {
                 StartNextPlayRound();
+            }
+        }
+
+        private IEnumerator FinishExploreSessionAfterVoice()
+        {
+            yield return null;
+            float waited = 0f;
+            while (AudioManager.Instance != null && AudioManager.Instance.IsVoicePlaying && waited < 4f)
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            yield return new WaitForSeconds(0.55f);
+            _exploreCompleteCoroutine = null;
+            ShowSessionCompletion();
+        }
+
+        private void ShowSessionCompletion()
+        {
+            if (_sessionCompleted) return;
+            _sessionCompleted = true;
+            CancelPendingRoundAdvance();
+
+            if (explorePanelRoot != null) explorePanelRoot.SetActive(false);
+            if (playPanelRoot != null) playPanelRoot.SetActive(false);
+            if (nextRoundButton != null) nextRoundButton.gameObject.SetActive(false);
+            if (completionPanelRoot != null) completionPanelRoot.SetActive(true);
+
+            int limit = ClampCardsPerSession(cardsPerSession);
+            if (completionSubtitleText != null)
+            {
+                completionSubtitleText.text = _mode == CardsMode.Explore
+                    ? $"¡Exploraste {limit} tarjetas con mucha calma!"
+                    : $"¡Completaste las {limit} tarjetas de esta partida!";
+            }
+
+            SetSpeech("¡Muy bien hecho! Terminaste esta ronda.");
+            if (celebrationOverlay != null)
+            {
+                celebrationOverlay.Play(_activePreset, "¡Muy bien hecho!", characterPresenter);
+            }
+            else
+            {
+                AudioManager.EnsureInstance().PlaySuccess();
+                ReactCharacter(CharacterAction.Celebrate, 2.2f, FaceExpression.Feliz);
+            }
+        }
+
+        private void RestartSession()
+        {
+            CancelPendingRoundAdvance();
+            _completedCardsInSession = 0;
+            _exploredCardIdsInSession.Clear();
+            _sessionCompleted = false;
+
+            if (completionPanelRoot != null) completionPanelRoot.SetActive(false);
+            if (celebrationOverlay != null) celebrationOverlay.Hide();
+
+            UpdateSessionProgressUI();
+            SetMode(_mode);
+        }
+
+        private void UpdateSessionProgressUI()
+        {
+            int limit = ClampCardsPerSession(cardsPerSession);
+            if (roundProgressText != null)
+            {
+                roundProgressText.text = $"{_completedCardsInSession} / {limit}";
+            }
+
+            if (progressIndicators == null) return;
+            for (int i = 0; i < progressIndicators.Length; i++)
+            {
+                Image img = progressIndicators[i];
+                if (img == null) continue;
+                img.gameObject.SetActive(i < limit);
+                bool filled = i < _completedCardsInSession;
+                if (filled && progressFilledSprite != null) img.sprite = progressFilledSprite;
+                else if (!filled && progressEmptySprite != null) img.sprite = progressEmptySprite;
+                img.color = filled ? RewardAmber : ProgressEmptyColor;
             }
         }
 
@@ -588,6 +760,11 @@ namespace HablaConmigo.Activities
             {
                 StopCoroutine(_advanceCoroutine);
                 _advanceCoroutine = null;
+            }
+            if (_exploreCompleteCoroutine != null)
+            {
+                StopCoroutine(_exploreCompleteCoroutine);
+                _exploreCompleteCoroutine = null;
             }
         }
 

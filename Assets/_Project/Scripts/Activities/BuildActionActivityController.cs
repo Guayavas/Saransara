@@ -55,6 +55,7 @@ namespace HablaConmigo.Activities
 
         [Header("Warm Round Completion (no score/error counters)")]
         [SerializeField] private GameObject completionPanelRoot;
+        [SerializeField] private LevelCelebrationOverlay celebrationOverlay;
         [SerializeField] private CooldownButton playAgainButton;
         [SerializeField] private CooldownButton returnHubButton;
 
@@ -317,6 +318,7 @@ namespace HablaConmigo.Activities
         {
             _phrasesCompleted = 0;
             if (completionPanelRoot != null) completionPanelRoot.SetActive(false);
+            if (celebrationOverlay != null) celebrationOverlay.Hide();
             if (interactionRoot != null) interactionRoot.SetActive(true);
             UpdateProgressIndicators();
             BeginNewPhrase();
@@ -730,11 +732,18 @@ namespace HablaConmigo.Activities
             if (newPhraseButton != null) newPhraseButton.gameObject.SetActive(false);
             if (completionPanelRoot != null) completionPanelRoot.SetActive(true);
 
-            AudioManager.EnsureInstance().PlaySuccess();
             SetSpeech("¡Qué buenas historias inventamos hoy!");
-            if (characterPresenter != null)
+            if (celebrationOverlay != null)
             {
-                characterPresenter.PlayAction(CharacterAction.Celebrate, 2.4f, FaceExpression.Feliz);
+                celebrationOverlay.Play(_activePreset, "¡Qué buenas historias!", characterPresenter);
+            }
+            else
+            {
+                AudioManager.EnsureInstance().PlaySuccess();
+                if (characterPresenter != null)
+                {
+                    characterPresenter.PlayAction(CharacterAction.Celebrate, 2.4f, FaceExpression.Feliz);
+                }
             }
         }
 

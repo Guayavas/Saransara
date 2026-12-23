@@ -32,6 +32,8 @@ namespace HablaConmigo.Data
 
         public int schemaVersion = 1;
         public bool hasSeenCaregiverGuide;
+        public bool hasCompletedHomeTour;
+        public bool hasCompletedCaregiverTour;
         public bool hasPinConfigured;
         public string salt = string.Empty;
         public string pinHash = string.Empty;

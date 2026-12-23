@@ -16,8 +16,8 @@ Actualiza esta tabla conforme vayas completando y validando cada bloque en Unity
 | `v0.9-qa0` | 23/12/2026 | Levantamiento QA | Registro inicial de bugs y mejoras detectados en pruebas móviles y planificación en 4 sprints. | Completado |
 | `v0.9-qa1` | 23/12/2026 | **Sprint QA-1** | Sincronización de fin de audio/TTS en cuentos (`BUG-01`), separación galería/cámara (`BUG-02`), normalización de orientación EXIF/`UIImageOrientation`/`WebCamTexture` (`BUG-03`) y cámara nativa + modal fallback a pantalla completa (`MEJ-05`). | En pruebas |
 | `v0.9-qa2` | 23/12/2026 | **Sprint QA-2** | Eliminación de `"con"` colgante en nivel ★ (`BUG-04`), reglas semánticas/conectores dinámicos/concordancia y filtrado positivo en niveles ★★/★★★ (`BUG-05`), y respaldo TTS en Unity Editor Windows (`BUG-06`). | En pruebas |
-| `v0.9-qa3` | *Pendiente* | **Sprint QA-3** | Música diferenciada por escena con *ducking* y SFX en botones (`MEJ-01`), límite de rondas en *Tarjetas Vivas* (`MEJ-02`) y animación de celebración (`MEJ-03`). | Pendiente |
-| `v0.9-qa4` | *Pendiente* | **Sprint QA-4** | Botón permanente de Guía Rápida y recorrido guiado interactivo (`MEJ-04`). | Pendiente |
+| `v0.9-qa3` | 23/12/2026 | **Sprint QA-3** | Música diferenciada por escena con *crossfade*, *ducking* automático y SFX suaves en `CooldownButton` (`MEJ-01`), límite finito de 8 tarjetas con progreso y cierre en *Tarjetas Vivas* (`MEJ-02`), y celebración pastel reutilizable `LevelCelebrationOverlay` respetando `Calma Total` en las 4 actividades (`MEJ-03`). | En pruebas |
+| `v0.9-qa4` | 23/12/2026 | **Sprint QA-4** | Botón permanente de Guía Rápida (`QuickGuideController`) con 4 pestañas, aviso de complemento terapéutico, recorrido guiado interactivo reutilizable (`GuidedTourController`) respetando `Calma Total` y persistencia en `parental_config.json` (`MEJ-04`). | En pruebas |
 
 **Archivos creados/modificados en `v0.9-qa1`:**
 - `Assets/Plugins/Android/HablaConmigoTTSListener.java` (nuevo)
@@ -42,6 +42,28 @@ Actualiza esta tabla conforme vayas completando y validando cada bloque en Unity
 - `Assets/_Project/Scripts/Audio/NativeTTSBridge.cs` (modificado)
 - `Assets/_Project/Scripts/Audio/AudioManager.cs` (modificado)
 
+**Archivos creados/modificados en `v0.9-qa3`:**
+- `Assets/_Project/Scripts/Audio/AudioPaletteSO.cs` (nuevo)
+- `Assets/_Project/Scripts/Audio/AudioManager.cs` (modificado)
+- `Assets/_Project/Scripts/UI/CooldownButton.cs` (modificado)
+- `Assets/_Project/Scripts/UI/ProfileSelectController.cs` (modificado)
+- `Assets/_Project/Scripts/UI/KidHubController.cs` (modificado)
+- `Assets/_Project/Scripts/UI/LevelCelebrationOverlay.cs` (nuevo)
+- `Assets/_Project/Scripts/Activities/CardsActivityController.cs` (modificado)
+- `Assets/_Project/Scripts/Activities/MagicBoxActivityController.cs` (modificado)
+- `Assets/_Project/Scripts/Activities/BuildActionActivityController.cs` (modificado)
+- `Assets/_Project/Scripts/Activities/StoriesActivityController.cs` (modificado)
+- `Assets/_Project/Scripts/Editor/SprintQA3AudioAndScenesSetup.cs` (nuevo)
+
+**Archivos creados/modificados en `v0.9-qa4`:**
+- `Assets/_Project/Scripts/Data/LocalStorageModels.cs` (modificado)
+- `Assets/_Project/Scripts/UI/QuickGuideController.cs` (nuevo)
+- `Assets/_Project/Scripts/UI/GuidedTourController.cs` (nuevo)
+- `Assets/_Project/Scripts/UI/ProfileSelectController.cs` (modificado)
+- `Assets/_Project/Scripts/UI/KidHubController.cs` (modificado)
+- `Assets/_Project/Scripts/Caregiver/CaregiverPanelController.cs` (modificado)
+- `Assets/_Project/Scripts/Editor/SprintQA4GuideAndTourSetup.cs` (nuevo)
+
 ---
 
 ## 2. Catálogo de Hallazgos (Bugs y Mejoras)
@@ -61,10 +83,10 @@ Actualiza esta tabla conforme vayas completando y validando cada bloque en Unity
 
 | ID | Módulo / Escena | Prioridad | Sprint | Estado | Situación actual | Mejora definida |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **MEJ-01** | Audio Global (`AudioManager` / `CooldownButton`) | Media | QA-3 | `[ ]` Pendiente | Falta música ambiental y los botones no emiten sonido de retroalimentación al presionarse. | Música suave para inicio/Hub y melodías diferenciadas por minijuego con *ducking* automático + SFX táctiles en botones, respetando los modos sensoriales. |
-| **MEJ-02** | Tarjetas Vivas (`03_Activity_Cards`) | Media | QA-3 | `[ ]` Pendiente | La actividad funciona de forma indefinida sin cierre. | Establecer límite configurable de tarjetas/rondas por partida (ej. 8–10) con cierre predecible y opciones de repetir o volver al Hub. |
-| **MEJ-03** | Todas las actividades | Media | QA-3 | `[ ]` Pendiente | Al completar un nivel falta una retroalimentación visual más gratificante. | Agregar animación/efecto visual de celebración amable al finalizar cada actividad (suavizado sin partículas en `Calma Total`). |
-| **MEJ-04** | Inicio / Hub / Cuidador (`01_ProfileSelect`, `02_KidHub`, `07_CaregiverPanel`) | Media | QA-4 | `[ ]` Pendiente | No hay botón permanente de instrucciones ni recorrido guiado para entender la app y la Zona Cuidador. | Agregar botón permanente de **"Guía rápida"** y un sistema reutilizable de **recorrido guiado interactivo** paso a paso. |
+| **MEJ-01** | Audio Global (`AudioManager` / `CooldownButton`) | Media | QA-3 | `[~]` En pruebas | Falta música ambiental y los botones no emiten sonido de retroalimentación al presionarse. | Música suave para inicio/Hub y melodías diferenciadas por minijuego con *ducking* automático + SFX táctiles en botones, respetando los modos sensoriales. |
+| **MEJ-02** | Tarjetas Vivas (`03_Activity_Cards`) | Media | QA-3 | `[~]` En pruebas | La actividad funciona de forma indefinida sin cierre. | Establecer límite configurable de tarjetas/rondas por partida (ej. 8–10) con cierre predecible y opciones de repetir o volver al Hub. |
+| **MEJ-03** | Todas las actividades | Media | QA-3 | `[~]` En pruebas | Al completar un nivel falta una retroalimentación visual más gratificante. | Agregar animación/efecto visual de celebración amable al finalizar cada actividad (suavizado sin partículas en `Calma Total`). |
+| **MEJ-04** | Inicio / Hub / Cuidador (`01_ProfileSelect`, `02_KidHub`, `07_CaregiverPanel`) | Media | QA-4 | `[~]` En pruebas | No hay botón permanente de instrucciones ni recorrido guiado para entender la app y la Zona Cuidador. | Agregar botón permanente de **"Guía rápida"** y un sistema reutilizable de **recorrido guiado interactivo** paso a paso. |
 | **MEJ-05** | Zona Cuidador — Cámara (`07_CaregiverPanel`) | Alta | QA-1 | `[~]` En pruebas | Tomar fotos desde el recuadro pequeño de *preview* en tiempo real es incómodo. | Abrir cámara nativa (o modal a pantalla completa con confirmación `✓`) y colocar la foto ya corregida en el recuadro de *preview*. |
 
 ---
