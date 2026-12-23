@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using HablaConmigo.Activities;
+using HablaConmigo.Audio;
 using HablaConmigo.Caregiver;
 using HablaConmigo.Core;
 using HablaConmigo.Data;
@@ -63,10 +64,38 @@ namespace HablaConmigo.Editor
                 "Listo");
         }
 
+        [MenuItem("HablaConmigo/Sprint QA-1/Actualizar Escena Zona Cuidador")]
+        public static void UpdateCaregiverSceneForQa1()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+
+            QualityProfilesSO quality = Sprint1SceneSetup.GetOrCreateAsset<QualityProfilesSO>(Sprint1SceneSetup.QualityAssetPath);
+            SensoryPresetsSO sensory = Sprint1SceneSetup.GetOrCreateAsset<SensoryPresetsSO>(Sprint1SceneSetup.SensoryAssetPath);
+            WordCardCatalogSO baseCatalog = AssetDatabase.LoadAssetAtPath<WordCardCatalogSO>(WordCardCsvImporter.CardsCatalogPath);
+            Sprint2ArtGenerator.EnsureStarSprites(out Sprite starFilled, out Sprite starEmpty);
+            Sprite roundedCard = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/UI/UI_RoundedCard.png");
+
+            BuildCaregiverPanelScene(starFilled, starEmpty, roundedCard, quality, sensory, baseCatalog);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            RunQa1SelfCheck();
+
+            EditorUtility.DisplayDialog(
+                "Habla Conmigo - Sprint QA-1",
+                "Escena 07_CaregiverPanel actualizada con modal de cámara a pantalla completa y botones de confirmación (Usar foto / Repetir).\n\n" +
+                "Auto-verificación QA-1 completada sin errores.",
+                "Listo");
+        }
+
         [MenuItem("HablaConmigo/Sprint 5/Ejecutar Auto-Verificación")]
         public static void RunSelfCheck()
         {
             Sprint1SceneSetup.RunSelfCheck();
+            RunQa1SelfCheck();
 
             // 1. MediaFileManager: resize <= 512 preserving aspect ratio, WAV 22kHz round-trip, path safety, clean deletion.
             string tmpDir = Path.Combine(Path.GetTempPath(), "habla_conmigo_s5_" + Guid.NewGuid().ToString("N"));
@@ -292,6 +321,98 @@ namespace HablaConmigo.Editor
             Debug.Log("[HablaConmigo] Auto-verificación Sprint 5 OK.");
         }
 
+        private static void RunQa1SelfCheck()
+        {
+            // BUG-01: TTS estimate range & natural pause after narration.
+            Assert(Mathf.Approximately(NativeTTSBridge.EstimateSpeechDurationSeconds(""), 0f),
+                "EstimateSpeechDurationSeconds debe devolver 0 para texto vacío.");
+            float shortDur = NativeTTSBridge.EstimateSpeechDurationSeconds("Hola");
+            float longDur = NativeTTSBridge.EstimateSpeechDurationSeconds(new string('a', 500));
+            Assert(shortDur >= 1f && longDur <= 18f && longDur > shortDur,
+                $"Duración estimada TTS fuera de rango: short={shortDur}, long={longDur}");
+            Assert(StoriesActivityController.PostNarrationPauseSeconds >= 0.5f
+                && StoriesActivityController.PostNarrationPauseSeconds <= 0.7f,
+                $"PostNarrationPauseSeconds fuera de rango esperado (~0.6s): {StoriesActivityController.PostNarrationPauseSeconds}");
+
+            // BUG-03: JPEG EXIF orientation parser (little-endian "II" and big-endian "MM").
+            Assert(MediaFileManager.ReadJpegExifOrientation(null) == 1, "EXIF null debe devolver 1.");
+            Assert(MediaFileManager.ReadJpegExifOrientation(BuildSyntheticExifJpeg(3, true)) == 3, "EXIF II orientación 3 falló.");
+            Assert(MediaFileManager.ReadJpegExifOrientation(BuildSyntheticExifJpeg(6, true)) == 6, "EXIF II orientación 6 falló.");
+            Assert(MediaFileManager.ReadJpegExifOrientation(BuildSyntheticExifJpeg(8, false)) == 8, "EXIF MM orientación 8 falló.");
+            Assert(MediaFileManager.ReadJpegExifOrientation(BuildSyntheticExifJpeg(1, false)) == 1, "EXIF MM orientación 1 falló.");
+
+            // BUG-03: Pixel orientation transforms (2x2 corners: TL=R, TR=G, BL=B, BR=Y).
+            Color32 r = new Color32(255, 0, 0, 255);
+            Color32 g = new Color32(0, 255, 0, 255);
+            Color32 b = new Color32(0, 0, 255, 255);
+            Color32 y = new Color32(255, 255, 0, 255);
+            // Unity row order: row 0 = bottom (BL, BR), row 1 = top (TL, TR).
+            Color32[] src2x2 = { b, y, r, g };
+
+            Color32[] rot180 = MediaFileManager.TransformPixels(src2x2, 2, 2, 180, false, false, out int w180, out int h180);
+            Assert(w180 == 2 && h180 == 2 && ColorsEqual(rot180[2], y) && ColorsEqual(rot180[3], b),
+                "TransformPixels 180° incorrecto.");
+
+            Color32[] rot90 = MediaFileManager.TransformPixels(src2x2, 2, 2, 90, false, false, out int w90, out int h90);
+            Assert(w90 == 2 && h90 == 2 && ColorsEqual(rot90[2], b) && ColorsEqual(rot90[3], r),
+                "TransformPixels 90° CW incorrecto.");
+
+            Color32[] rot270 = MediaFileManager.TransformPixels(src2x2, 2, 2, 270, false, false, out int w270, out int h270);
+            Assert(w270 == 2 && h270 == 2 && ColorsEqual(rot270[2], g) && ColorsEqual(rot270[3], y),
+                "TransformPixels 270° CW incorrecto.");
+
+            Color32[] flipV = MediaFileManager.TransformPixels(src2x2, 2, 2, 0, true, false, out _, out _);
+            Assert(ColorsEqual(flipV[0], r) && ColorsEqual(flipV[2], b), "TransformPixels flipV incorrecto.");
+
+            Color32[] flipH = MediaFileManager.TransformPixels(src2x2, 2, 2, 0, false, true, out _, out _);
+            Assert(ColorsEqual(flipH[2], g) && ColorsEqual(flipH[3], r), "TransformPixels flipH incorrecto.");
+
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            Texture2D applied180 = null;
+            try
+            {
+                tex.SetPixels32(src2x2);
+                tex.Apply(false, false);
+                applied180 = MediaFileManager.ApplyExifOrientation(tex, 3);
+                Color32[] p = applied180.GetPixels32();
+                Assert(ColorsEqual(p[2], y) && ColorsEqual(p[3], b), "ApplyExifOrientation(3) incorrecto.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(tex);
+                if (applied180 != null && applied180 != tex) UnityEngine.Object.DestroyImmediate(applied180);
+            }
+
+            Debug.Log("[HablaConmigo] Auto-verificación Sprint QA-1 OK.");
+        }
+
+        private static bool ColorsEqual(Color32 a, Color32 b)
+        {
+            return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
+        }
+
+        private static byte[] BuildSyntheticExifJpeg(int orientation, bool littleEndian)
+        {
+            // Minimal JPEG with SOI + APP1(Exif, TIFF IFD0 tag 0x0112) + EOI.
+            var bytes = new List<byte> { 0xFF, 0xD8, 0xFF, 0xE1, 0x00, 0x22 }; // length = 34 (2 + 6 + 8 + 2 + 12 + 4)
+            bytes.AddRange(new byte[] { (byte)'E', (byte)'x', (byte)'i', (byte)'f', 0x00, 0x00 });
+            if (littleEndian)
+            {
+                bytes.AddRange(new byte[] { (byte)'I', (byte)'I', 0x2A, 0x00, 0x08, 0x00, 0x00, 0x00 });
+                bytes.AddRange(new byte[] { 0x01, 0x00 }); // 1 entry
+                bytes.AddRange(new byte[] { 0x12, 0x01, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00, (byte)orientation, 0x00, 0x00, 0x00 });
+            }
+            else
+            {
+                bytes.AddRange(new byte[] { (byte)'M', (byte)'M', 0x00, 0x2A, 0x00, 0x00, 0x00, 0x08 });
+                bytes.AddRange(new byte[] { 0x00, 0x01 }); // 1 entry
+                bytes.AddRange(new byte[] { 0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, (byte)orientation, 0x00, 0x00 });
+            }
+            bytes.AddRange(new byte[] { 0x00, 0x00, 0x00, 0x00 }); // next IFD = 0
+            bytes.AddRange(new byte[] { 0xFF, 0xD9 });
+            return bytes.ToArray();
+        }
+
         private static void BuildCaregiverPanelScene(
             Sprite starFilled,
             Sprite starEmpty,
@@ -384,7 +505,7 @@ namespace HablaConmigo.Editor
             caRt.offsetMin = new Vector2(36f, 24f);
             caRt.offsetMax = new Vector2(-36f, -196f);
 
-            GameObject tabCardsPanel = BuildCardsTab(contentArea.transform, roundedCard, baseCardCatalog, out CustomCardCreator cardCreator);
+            GameObject tabCardsPanel = BuildCardsTab(contentArea.transform, canvas.transform, roundedCard, baseCardCatalog, out CustomCardCreator cardCreator);
             GameObject tabProgressPanel = BuildProgressTab(contentArea.transform, roundedCard, out var progressRefs);
             GameObject tabSettingsPanel = BuildSettingsTab(contentArea.transform, roundedCard, starFilled, starEmpty, out var settingsRefs);
 
@@ -460,7 +581,7 @@ namespace HablaConmigo.Editor
             EditorSceneManager.SaveScene(scene, CaregiverScenePath);
         }
 
-        private static GameObject BuildCardsTab(Transform parent, Sprite roundedCard, WordCardCatalogSO baseCardCatalog, out CustomCardCreator creator)
+        private static GameObject BuildCardsTab(Transform parent, Transform overlayParent, Sprite roundedCard, WordCardCatalogSO baseCardCatalog, out CustomCardCreator creator)
         {
             var root = new GameObject("TabCardsPanel", typeof(RectTransform));
             root.transform.SetParent(parent, false);
@@ -667,17 +788,23 @@ namespace HablaConmigo.Editor
             Sprint1SceneSetup.SetRect(pickerClose.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 52f), new Vector2(260f, 60f));
             basePickerModal.SetActive(false);
 
-            // Live camera capture modal
-            var cameraModal = Sprint1SceneSetup.CreatePanel("CameraCaptureModal", root.transform, Sprint1SceneSetup.BackdropDim);
+            // Full-screen live camera fallback modal (with confirmation ✓ / Retake)
+            Transform camParent = overlayParent != null ? overlayParent : root.transform;
+            var cameraModal = Sprint1SceneSetup.CreatePanel("CameraCaptureModal", camParent, Sprint1SceneSetup.Hex("#141B20"));
             Sprint1SceneSetup.Stretch(cameraModal.GetComponent<RectTransform>());
-            var camCard = Sprint1SceneSetup.CreateModalCard("Card", cameraModal.transform, "Tomar foto", new Vector2(960f, 740f));
-            var camFrame = Sprint1SceneSetup.CreatePanel("CameraPreviewFrame", camCard.transform, Sprint1SceneSetup.Hex("#1E272E"), roundedCard);
+            cameraModal.transform.SetAsLastSibling();
+
+            var camSafe = new GameObject("SafeAreaRoot", typeof(RectTransform), typeof(SafeAreaFitter));
+            camSafe.transform.SetParent(cameraModal.transform, false);
+            Sprint1SceneSetup.Stretch(camSafe.GetComponent<RectTransform>());
+
+            var camFrame = Sprint1SceneSetup.CreatePanel("CameraPreviewFrame", camSafe.transform, Sprint1SceneSetup.Hex("#0F1418"));
             camFrame.AddComponent<RectMask2D>();
             var cfRt = camFrame.GetComponent<RectTransform>();
-            cfRt.anchorMin = new Vector2(0f, 0f);
-            cfRt.anchorMax = new Vector2(1f, 1f);
-            cfRt.offsetMin = new Vector2(36f, 152f);
-            cfRt.offsetMax = new Vector2(-36f, -112f);
+            cfRt.anchorMin = Vector2.zero;
+            cfRt.anchorMax = Vector2.one;
+            cfRt.offsetMin = new Vector2(48f, 184f);
+            cfRt.offsetMax = new Vector2(-48f, -36f);
 
             var rawGo = new GameObject("CameraPreviewRawImage", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
             rawGo.transform.SetParent(camFrame.transform, false);
@@ -688,15 +815,22 @@ namespace HablaConmigo.Editor
             arf.aspectRatio = 16f / 9f;
             Sprint1SceneSetup.Stretch(rawGo.GetComponent<RectTransform>());
 
-            var camStatus = Sprint1SceneSetup.CreateTmpText("CameraStatusText", camCard.transform, "Preparando cámara...", 20f, FontStyles.Normal, Sprint1SceneSetup.TextMuted, TextAlignmentOptions.Center);
-            Sprint1SceneSetup.SetRect(camStatus.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 122f), new Vector2(860f, 36f));
+            var camStatus = Sprint1SceneSetup.CreateTmpText("CameraStatusText", camSafe.transform, "Preparando cámara...", 24f, FontStyles.Bold, Sprint1SceneSetup.TextLight, TextAlignmentOptions.Center);
+            Sprint1SceneSetup.SetRect(camStatus.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(1100f, 44f));
 
-            var camCancel = Sprint1SceneSetup.CreateCooldownButton("CameraCancelButton", camCard.transform, "Cancelar", Sprint1SceneSetup.SoftCoral, Sprint1SceneSetup.TextLight, 22f, roundedCard);
-            Sprint1SceneSetup.SetRect(camCancel.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-290f, 58f), new Vector2(240f, 64f));
-            var camSwitch = Sprint1SceneSetup.CreateCooldownButton("CameraSwitchButton", camCard.transform, "Cambiar cámara", Sprint1SceneSetup.CardSurface, Sprint1SceneSetup.TextMain, 20f, roundedCard);
-            Sprint1SceneSetup.SetRect(camSwitch.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 58f), new Vector2(260f, 64f));
-            var camCapture = Sprint1SceneSetup.CreateCooldownButton("CameraCaptureButton", camCard.transform, "Tomar foto", Sprint1SceneSetup.SuccessGreen, Sprint1SceneSetup.TextLight, 24f, roundedCard);
-            Sprint1SceneSetup.SetRect(camCapture.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(290f, 58f), new Vector2(250f, 64f));
+            var camCancel = Sprint1SceneSetup.CreateCooldownButton("CameraCancelButton", camSafe.transform, "Cancelar", Sprint1SceneSetup.SoftCoral, Sprint1SceneSetup.TextLight, 26f, roundedCard);
+            Sprint1SceneSetup.SetRect(camCancel.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-420f, 72f), new Vector2(280f, 84f));
+            var camSwitch = Sprint1SceneSetup.CreateCooldownButton("CameraSwitchButton", camSafe.transform, "Cambiar cámara", Sprint1SceneSetup.CardSurface, Sprint1SceneSetup.TextMain, 24f, roundedCard);
+            Sprint1SceneSetup.SetRect(camSwitch.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 72f), new Vector2(300f, 84f));
+            var camCapture = Sprint1SceneSetup.CreateCooldownButton("CameraCaptureButton", camSafe.transform, "Tomar foto", Sprint1SceneSetup.SuccessGreen, Sprint1SceneSetup.TextLight, 28f, roundedCard);
+            Sprint1SceneSetup.SetRect(camCapture.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(420f, 72f), new Vector2(320f, 92f));
+
+            var camRetake = Sprint1SceneSetup.CreateCooldownButton("CameraRetakeButton", camSafe.transform, "Repetir", Sprint1SceneSetup.RewardAmber, Sprint1SceneSetup.TextMain, 26f, roundedCard);
+            Sprint1SceneSetup.SetRect(camRetake.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 72f), new Vector2(280f, 84f));
+            var camConfirm = Sprint1SceneSetup.CreateCooldownButton("CameraConfirmButton", camSafe.transform, "Usar foto ✓", Sprint1SceneSetup.SuccessGreen, Sprint1SceneSetup.TextLight, 28f, roundedCard);
+            Sprint1SceneSetup.SetRect(camConfirm.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(420f, 72f), new Vector2(320f, 92f));
+            camRetake.gameObject.SetActive(false);
+            camConfirm.gameObject.SetActive(false);
             cameraModal.SetActive(false);
 
             creator = root.AddComponent<CustomCardCreator>();
@@ -729,6 +863,8 @@ namespace HablaConmigo.Editor
             Sprint1SceneSetup.SetObj(so, "cameraPreviewAspect", arf);
             Sprint1SceneSetup.SetObj(so, "cameraStatusText", camStatus);
             Sprint1SceneSetup.SetObj(so, "cameraCaptureButton", camCapture);
+            Sprint1SceneSetup.SetObj(so, "cameraConfirmButton", camConfirm);
+            Sprint1SceneSetup.SetObj(so, "cameraRetakeButton", camRetake);
             Sprint1SceneSetup.SetObj(so, "cameraSwitchButton", camSwitch);
             Sprint1SceneSetup.SetObj(so, "cameraCancelButton", camCancel);
             Sprint1SceneSetup.SetObj(so, "recordVoiceButton", recVoiceBtn);

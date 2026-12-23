@@ -14,10 +14,33 @@ Actualiza esta tabla conforme vayas completando y validando cada bloque en Unity
 | Versión | Fecha | Bloque / Sprint | Resumen de cambios aplicados | Estado |
 | :--- | :--- | :--- | :--- | :--- |
 | `v0.9-qa0` | 23/12/2026 | Levantamiento QA | Registro inicial de bugs y mejoras detectados en pruebas móviles y planificación en 4 sprints. | Completado |
-| `v0.9-qa1` | *Pendiente* | **Sprint QA-1** | Sincronización de fin de audio en cuentos (`BUG-01`), separación galería/cámara (`BUG-02`), corrección de foto invertida 180° (`BUG-03`) y flujo cómodo de cámara (`MEJ-05`). | Pendiente |
-| `v0.9-qa2` | *Pendiente* | **Sprint QA-2** | Eliminación de `"con"` colgante en nivel ★ (`BUG-04`), reglas semánticas en niveles ★★/★★★ (`BUG-05`) y soporte de audio/TTS en Unity Editor (`BUG-06`). | Pendiente |
+| `v0.9-qa1` | 23/12/2026 | **Sprint QA-1** | Sincronización de fin de audio/TTS en cuentos (`BUG-01`), separación galería/cámara (`BUG-02`), normalización de orientación EXIF/`UIImageOrientation`/`WebCamTexture` (`BUG-03`) y cámara nativa + modal fallback a pantalla completa (`MEJ-05`). | En pruebas |
+| `v0.9-qa2` | 23/12/2026 | **Sprint QA-2** | Eliminación de `"con"` colgante en nivel ★ (`BUG-04`), reglas semánticas/conectores dinámicos/concordancia y filtrado positivo en niveles ★★/★★★ (`BUG-05`), y respaldo TTS en Unity Editor Windows (`BUG-06`). | En pruebas |
 | `v0.9-qa3` | *Pendiente* | **Sprint QA-3** | Música diferenciada por escena con *ducking* y SFX en botones (`MEJ-01`), límite de rondas en *Tarjetas Vivas* (`MEJ-02`) y animación de celebración (`MEJ-03`). | Pendiente |
 | `v0.9-qa4` | *Pendiente* | **Sprint QA-4** | Botón permanente de Guía Rápida y recorrido guiado interactivo (`MEJ-04`). | Pendiente |
+
+**Archivos creados/modificados en `v0.9-qa1`:**
+- `Assets/Plugins/Android/HablaConmigoTTSListener.java` (nuevo)
+- `Assets/Plugins/Android/HablaConmigoTempPhotoProvider.java` (nuevo)
+- `Assets/Plugins/Android/HablaConmigoMediaActivity.java` (nuevo)
+- `Assets/Plugins/Android/AndroidManifest.xml` (modificado)
+- `Assets/_Project/Plugins/iOS/NativeTTSBridge.mm` (modificado)
+- `Assets/_Project/Plugins/iOS/NativeMediaBridge.mm` + `.meta` (nuevos)
+- `Assets/_Project/Scripts/Editor/IosMediaPlistPostProcessor.cs` (nuevo)
+- `Assets/_Project/Scripts/Audio/NativeTTSBridge.cs` (modificado)
+- `Assets/_Project/Scripts/Audio/AudioManager.cs` (modificado)
+- `Assets/_Project/Scripts/Activities/StoriesActivityController.cs` (modificado)
+- `Assets/_Project/Scripts/Data/NativeMediaBridge.cs` (nuevo)
+- `Assets/_Project/Scripts/Data/MediaFileManager.cs` (modificado)
+- `Assets/_Project/Scripts/Caregiver/CustomCardCreator.cs` (modificado)
+- `Assets/_Project/Scripts/Editor/Sprint5SceneSetup.cs` (modificado)
+
+**Archivos modificados en `v0.9-qa2`:**
+- `Assets/_Project/Scripts/Data/BuildActionCatalogSO.cs` (modificado)
+- `Assets/_Project/Scripts/Activities/BuildActionActivityController.cs` (modificado)
+- `Assets/_Project/Scripts/Editor/Sprint4SceneSetup.cs` (modificado)
+- `Assets/_Project/Scripts/Audio/NativeTTSBridge.cs` (modificado)
+- `Assets/_Project/Scripts/Audio/AudioManager.cs` (modificado)
 
 ---
 
@@ -27,12 +50,12 @@ Actualiza esta tabla conforme vayas completando y validando cada bloque en Unity
 
 | ID | Módulo / Escena | Prioridad | Sprint | Estado | Descripción del fallo | Solución definida |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BUG-01** | Cuentos Cotidianos (`06_Activity_Stories`) | Alta | QA-1 | `[ ]` Pendiente | Al seleccionar una acción interactiva y comenzar su narración, salta inmediatamente a la siguiente escena cortando el audio a medias. | Bloquear el avance automático hasta que el audio/TTS termine por completo + pausa breve natural (~0.6 s), sin agregar botón manual de "Continuar". |
-| **BUG-02** | Zona Cuidador — Galería (`07_CaregiverPanel`) | Alta | QA-1 | `[ ]` Pendiente | Al tocar **"Elegir foto"** para cargar desde galería, se vuelve a ejecutar la acción de tomar foto con la cámara. | Corregir el enlace del botón y la llamada nativa en `MediaFileManager` para abrir el selector de galería del sistema operativo. |
-| **BUG-03** | Zona Cuidador — Cámara (`07_CaregiverPanel`) | Alta | QA-1 | `[ ]` Pendiente | Al tomar una fotografía para personalizar una tarjeta, la imagen aparece **de cabeza (patas arriba / invertida 180°)** en el *preview*. | Corregir orientación vertical y rotación leyendo EXIF / `videoRotationAngle` + `videoVerticallyMirrored` antes de mostrar y guardar la textura. |
-| **BUG-04** | Arma la Acción — Nivel ★ (`05_Activity_BuildAction`) | Media | QA-2 | `[ ]` Pendiente | En frases cortas de 2 palabras (nivel 1 estrella), la oración siempre termina con el conector suelto `"con"`. | Insertar conectores dinámicamente solo cuando exista una casilla posterior activa y ocupada. |
-| **BUG-05** | Arma la Acción — Niveles ★★/★★★ (`05_Activity_BuildAction`) | Media | QA-2 | `[ ]` Pendiente | Permite construir frases ilógicas o con carga negativa (ej. *"El perrito come el juguete triste"*, *"Niño lee una manzana tranquilo"*). | Implementar reglas de compatibilidad semántica y conectores adecuados entre verbo → objeto → contexto/emoción, filtrando opciones válidas. |
-| **BUG-06** | Audio / Narración en Editor (`AudioManager` / `NativeTTSBridge`) | Media | QA-2 | `[ ]` Pendiente | La narración se escucha en el celular, pero no emite sonido en el Editor de Unity, obligando a compilar *builds* para validar cambios. | Reproducir clips `.ogg` vía `AudioSource` y agregar respaldo de voz de escritorio en `NativeTTSBridge` bajo `#if UNITY_EDITOR_WIN`. |
+| **BUG-01** | Cuentos Cotidianos (`06_Activity_Stories`) | Alta | QA-1 | `[~]` En pruebas | Al seleccionar una acción interactiva y comenzar su narración, salta inmediatamente a la siguiente escena cortando el audio a medias. | Bloquear el avance automático hasta que el audio/TTS termine por completo + pausa breve natural (~0.6 s), sin agregar botón manual de "Continuar". |
+| **BUG-02** | Zona Cuidador — Galería (`07_CaregiverPanel`) | Alta | QA-1 | `[~]` En pruebas | Al tocar **"Elegir foto"** para cargar desde galería, se vuelve a ejecutar la acción de tomar foto con la cámara. | Corregir el enlace del botón y la llamada nativa en `MediaFileManager` para abrir el selector de galería del sistema operativo. |
+| **BUG-03** | Zona Cuidador — Cámara (`07_CaregiverPanel`) | Alta | QA-1 | `[~]` En pruebas | Al tomar una fotografía para personalizar una tarjeta, la imagen aparece **de cabeza (patas arriba / invertida 180°)** en el *preview*. | Corregir orientación vertical y rotación leyendo EXIF / `videoRotationAngle` + `videoVerticallyMirrored` antes de mostrar y guardar la textura. |
+| **BUG-04** | Arma la Acción — Nivel ★ (`05_Activity_BuildAction`) | Media | QA-2 | `[~]` En pruebas | En frases cortas de 2 palabras (nivel 1 estrella), la oración siempre termina con el conector suelto `"con"`. | Insertar conectores dinámicamente solo cuando exista una casilla posterior activa y ocupada. |
+| **BUG-05** | Arma la Acción — Niveles ★★/★★★ (`05_Activity_BuildAction`) | Media | QA-2 | `[~]` En pruebas | Permite construir frases ilógicas o con carga negativa (ej. *"El perrito come el juguete triste"*, *"Niño lee una manzana tranquilo"*). | Implementar reglas de compatibilidad semántica y conectores adecuados entre verbo → objeto → contexto/emoción, filtrando opciones válidas. |
+| **BUG-06** | Audio / Narración en Editor (`AudioManager` / `NativeTTSBridge`) | Media | QA-2 | `[~]` En pruebas | La narración se escucha en el celular, pero no emite sonido en el Editor de Unity, obligando a compilar *builds* para validar cambios. | Reproducir clips `.ogg` vía `AudioSource` y agregar respaldo de voz de escritorio en `NativeTTSBridge` bajo `#if UNITY_EDITOR_WIN`. |
 
 ### 2.2 Mejoras Planificadas (Corto Plazo)
 
@@ -42,7 +65,7 @@ Actualiza esta tabla conforme vayas completando y validando cada bloque en Unity
 | **MEJ-02** | Tarjetas Vivas (`03_Activity_Cards`) | Media | QA-3 | `[ ]` Pendiente | La actividad funciona de forma indefinida sin cierre. | Establecer límite configurable de tarjetas/rondas por partida (ej. 8–10) con cierre predecible y opciones de repetir o volver al Hub. |
 | **MEJ-03** | Todas las actividades | Media | QA-3 | `[ ]` Pendiente | Al completar un nivel falta una retroalimentación visual más gratificante. | Agregar animación/efecto visual de celebración amable al finalizar cada actividad (suavizado sin partículas en `Calma Total`). |
 | **MEJ-04** | Inicio / Hub / Cuidador (`01_ProfileSelect`, `02_KidHub`, `07_CaregiverPanel`) | Media | QA-4 | `[ ]` Pendiente | No hay botón permanente de instrucciones ni recorrido guiado para entender la app y la Zona Cuidador. | Agregar botón permanente de **"Guía rápida"** y un sistema reutilizable de **recorrido guiado interactivo** paso a paso. |
-| **MEJ-05** | Zona Cuidador — Cámara (`07_CaregiverPanel`) | Alta | QA-1 | `[ ]` Pendiente | Tomar fotos desde el recuadro pequeño de *preview* en tiempo real es incómodo. | Abrir cámara nativa (o modal a pantalla completa con confirmación `✓`) y colocar la foto ya corregida en el recuadro de *preview*. |
+| **MEJ-05** | Zona Cuidador — Cámara (`07_CaregiverPanel`) | Alta | QA-1 | `[~]` En pruebas | Tomar fotos desde el recuadro pequeño de *preview* en tiempo real es incómodo. | Abrir cámara nativa (o modal a pantalla completa con confirmación `✓`) y colocar la foto ya corregida en el recuadro de *preview*. |
 
 ---
 

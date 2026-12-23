@@ -159,21 +159,238 @@ namespace HablaConmigo.Data
                 return false;
             }
 
-            Texture2D decoded = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            Texture2D normalized = null;
             try
             {
-                if (!ImageConversion.LoadImage(decoded, rawBytes, false))
+                normalized = DecodeAndNormalizeImageBytes(rawBytes, MaxImageDimension);
+                if (normalized == null)
                 {
                     error = "Formato de imagen no válido. Usa PNG o JPG.";
                     return false;
                 }
 
-                return SaveImageFromTexture(profileId, fileName, decoded, out error);
+                return SaveImageFromTexture(profileId, fileName, normalized, out error);
             }
             finally
             {
+                DestroyUnityObject(normalized);
+            }
+        }
+
+        public static int ReadJpegExifOrientation(byte[] bytes)
+        {
+            if (bytes == null || bytes.Length < 4 || bytes[0] != 0xFF || bytes[1] != 0xD8)
+            {
+                return 1;
+            }
+
+            int pos = 2;
+            while (pos + 4 <= bytes.Length)
+            {
+                if (bytes[pos] != 0xFF) break;
+                byte marker = bytes[pos + 1];
+                pos += 2;
+
+                if (marker == 0xD9 || marker == 0xDA) break; // EOI / SOS
+                if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) continue; // Standalone markers
+
+                int segLen = (bytes[pos] << 8) | bytes[pos + 1];
+                if (segLen < 2 || pos + segLen > bytes.Length) break;
+
+                if (marker == 0xE1 && segLen >= 16)
+                {
+                    int exifStart = pos + 2;
+                    bool hasExifHeader =
+                        bytes[exifStart] == 'E' &&
+                        bytes[exifStart + 1] == 'x' &&
+                        bytes[exifStart + 2] == 'i' &&
+                        bytes[exifStart + 3] == 'f' &&
+                        bytes[exifStart + 4] == 0 &&
+                        bytes[exifStart + 5] == 0;
+
+                    if (hasExifHeader)
+                    {
+                        int tiffStart = exifStart + 6;
+                        int tiffEnd = pos + segLen;
+                        if (tiffStart + 8 > tiffEnd) return 1;
+
+                        bool littleEndian = bytes[tiffStart] == 'I' && bytes[tiffStart + 1] == 'I';
+                        bool bigEndian = bytes[tiffStart] == 'M' && bytes[tiffStart + 1] == 'M';
+                        if (!littleEndian && !bigEndian) return 1;
+
+                        int ifdOffset = ReadInt32(bytes, tiffStart + 4, littleEndian);
+                        int ifdPos = tiffStart + ifdOffset;
+                        if (ifdPos < tiffStart || ifdPos + 2 > tiffEnd) return 1;
+
+                        int entryCount = ReadUInt16(bytes, ifdPos, littleEndian);
+                        int entryPos = ifdPos + 2;
+                        for (int i = 0; i < entryCount; i++, entryPos += 12)
+                        {
+                            if (entryPos + 12 > tiffEnd) break;
+                            int tag = ReadUInt16(bytes, entryPos, littleEndian);
+                            if (tag == 0x0112)
+                            {
+                                int orientation = ReadUInt16(bytes, entryPos + 8, littleEndian);
+                                return (orientation >= 1 && orientation <= 8) ? orientation : 1;
+                            }
+                        }
+                        return 1;
+                    }
+                }
+
+                pos += segLen;
+            }
+
+            return 1;
+        }
+
+        private static int ReadUInt16(byte[] data, int offset, bool littleEndian)
+        {
+            return littleEndian
+                ? (data[offset] | (data[offset + 1] << 8))
+                : ((data[offset] << 8) | data[offset + 1]);
+        }
+
+        private static int ReadInt32(byte[] data, int offset, bool littleEndian)
+        {
+            if (littleEndian)
+            {
+                return data[offset]
+                    | (data[offset + 1] << 8)
+                    | (data[offset + 2] << 16)
+                    | (data[offset + 3] << 24);
+            }
+            return (data[offset] << 24)
+                | (data[offset + 1] << 16)
+                | (data[offset + 2] << 8)
+                | data[offset + 3];
+        }
+
+        public static Color32[] TransformPixels(
+            Color32[] src,
+            int w,
+            int h,
+            int rotationClockwiseDeg,
+            bool flipVertical,
+            bool flipHorizontal,
+            out int dstW,
+            out int dstH)
+        {
+            int angle = ((rotationClockwiseDeg % 360) + 360) % 360;
+            bool swap = angle == 90 || angle == 270;
+            dstW = swap ? h : w;
+            dstH = swap ? w : h;
+
+            var dst = new Color32[dstW * dstH];
+            for (int y = 0; y < h; y++)
+            {
+                int sy = flipVertical ? (h - 1 - y) : y;
+                for (int x = 0; x < w; x++)
+                {
+                    int sx = flipHorizontal ? (w - 1 - x) : x;
+                    int dx;
+                    int dy;
+                    switch (angle)
+                    {
+                        case 90:
+                            dx = y;
+                            dy = w - 1 - x;
+                            break;
+                        case 180:
+                            dx = w - 1 - x;
+                            dy = h - 1 - y;
+                            break;
+                        case 270:
+                            dx = h - 1 - y;
+                            dy = x;
+                            break;
+                        default:
+                            dx = x;
+                            dy = y;
+                            break;
+                    }
+                    dst[dy * dstW + dx] = src[sy * w + sx];
+                }
+            }
+            return dst;
+        }
+
+        public static Texture2D ApplyExifOrientation(Texture2D source, int exifOrientation)
+        {
+            if (source == null || exifOrientation <= 1 || exifOrientation > 8) return source;
+
+            int rotCw = 0;
+            bool flipH = false;
+            bool flipV = false;
+            switch (exifOrientation)
+            {
+                case 2:
+                    flipH = true;
+                    break;
+                case 3:
+                    rotCw = 180;
+                    break;
+                case 4:
+                    flipV = true;
+                    break;
+                case 5:
+                    rotCw = 90;
+                    flipV = true;
+                    break;
+                case 6:
+                    rotCw = 90;
+                    break;
+                case 7:
+                    rotCw = 270;
+                    flipV = true;
+                    break;
+                case 8:
+                    rotCw = 270;
+                    break;
+            }
+
+            Color32[] pixels = TransformPixels(
+                source.GetPixels32(),
+                source.width,
+                source.height,
+                rotCw,
+                flipV,
+                flipH,
+                out int dstW,
+                out int dstH);
+
+            var oriented = new Texture2D(dstW, dstH, TextureFormat.RGBA32, false);
+            oriented.SetPixels32(pixels);
+            oriented.Apply(false, false);
+            return oriented;
+        }
+
+        public static Texture2D DecodeAndNormalizeImageBytes(byte[] rawBytes, int maxDimension = MaxImageDimension)
+        {
+            if (rawBytes == null || rawBytes.Length == 0) return null;
+
+            int exifOrientation = ReadJpegExifOrientation(rawBytes);
+            var decoded = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (!ImageConversion.LoadImage(decoded, rawBytes, false))
+            {
+                DestroyUnityObject(decoded);
+                return null;
+            }
+
+            Texture2D oriented = ApplyExifOrientation(decoded, exifOrientation);
+            if (oriented != decoded)
+            {
                 DestroyUnityObject(decoded);
             }
+
+            if (oriented.width <= maxDimension && oriented.height <= maxDimension)
+            {
+                return oriented;
+            }
+
+            Texture2D resized = ResizeTextureIfNeeded(oriented, maxDimension);
+            DestroyUnityObject(oriented);
+            return resized;
         }
 
         public bool SaveImageFromTexture(string profileId, string fileName, Texture2D source, out string error)
@@ -326,45 +543,15 @@ namespace HablaConmigo.Data
         {
             if (cam == null || cam.width <= 16 || cam.height <= 16) return null;
 
-            int w = cam.width;
-            int h = cam.height;
-            Color32[] src = cam.GetPixels32();
-            bool mirrorV = cam.videoVerticallyMirrored;
-            int angle = ((cam.videoRotationAngle % 360) + 360) % 360;
-
-            int dstW = (angle == 90 || angle == 270) ? h : w;
-            int dstH = (angle == 90 || angle == 270) ? w : h;
-            var dst = new Color32[dstW * dstH];
-
-            for (int y = 0; y < h; y++)
-            {
-                int sy = mirrorV ? (h - 1 - y) : y;
-                for (int x = 0; x < w; x++)
-                {
-                    int dx;
-                    int dy;
-                    switch (angle)
-                    {
-                        case 90:
-                            dx = y;
-                            dy = w - 1 - x;
-                            break;
-                        case 180:
-                            dx = w - 1 - x;
-                            dy = h - 1 - y;
-                            break;
-                        case 270:
-                            dx = h - 1 - y;
-                            dy = x;
-                            break;
-                        default:
-                            dx = x;
-                            dy = y;
-                            break;
-                    }
-                    dst[dy * dstW + dx] = src[sy * w + x];
-                }
-            }
+            Color32[] dst = TransformPixels(
+                cam.GetPixels32(),
+                cam.width,
+                cam.height,
+                cam.videoRotationAngle,
+                cam.videoVerticallyMirrored,
+                false,
+                out int dstW,
+                out int dstH);
 
             var rawTex = new Texture2D(dstW, dstH, TextureFormat.RGBA32, false);
             rawTex.SetPixels32(dst);

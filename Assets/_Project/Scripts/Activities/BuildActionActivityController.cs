@@ -105,16 +105,27 @@ namespace HablaConmigo.Activities
             out bool isFunny)
         {
             isFunny = IsFunnyCombination(action, obj);
+            bool feminine = who != null && who.isFeminineSubject;
             string w = who != null ? who.GetSpokenPhrase() : "El personaje";
-            string a = action != null ? action.GetSpokenPhrase() : "juega";
+            string verb = action != null ? action.GetCleanVerbPhrase() : "juega";
 
-            string sentence = obj != null
-                ? $"{w} {a} {obj.GetSpokenPhrase()}"
-                : $"{w} {a}";
+            string sentence;
+            if (obj != null)
+            {
+                string connector = action != null ? action.GetEffectiveObjectConnector() : string.Empty;
+                string objPhrase = obj.GetSpokenPhrase(feminine);
+                sentence = string.IsNullOrEmpty(connector)
+                    ? $"{w} {verb} {objPhrase}"
+                    : $"{w} {verb} {connector} {objPhrase}";
+            }
+            else
+            {
+                sentence = $"{w} {verb}";
+            }
 
             if (extra != null)
             {
-                sentence = $"{sentence} {extra.GetSpokenPhrase()}";
+                sentence = $"{sentence} {extra.GetSpokenPhrase(feminine)}";
             }
 
             sentence = sentence.Trim();
@@ -123,6 +134,53 @@ namespace HablaConmigo.Activities
                 sentence += ".";
             }
             return sentence;
+        }
+
+        public static List<BuildActionTileEntry> FilterCompatibleEntries(
+            BuildActionCatalogSO catalog,
+            BuildActionSlotRole role,
+            BuildActionTileEntry chosenAction)
+        {
+            var result = new List<BuildActionTileEntry>();
+            if (catalog == null) return result;
+
+            List<BuildActionTileEntry> pool = catalog.GetByRole(role);
+            if (role == BuildActionSlotRole.Object && chosenAction != null)
+            {
+                for (int i = 0; i < pool.Count; i++)
+                {
+                    if (chosenAction.IsCompatibleObject(pool[i].id))
+                    {
+                        result.Add(pool[i]);
+                    }
+                }
+                if (result.Count > 0) return result;
+            }
+            else if (role == BuildActionSlotRole.PlaceOrEmotion)
+            {
+                for (int i = 0; i < pool.Count; i++)
+                {
+                    bool valid = chosenAction != null
+                        ? chosenAction.IsCompatibleExtra(pool[i].id)
+                        : !BuildActionTileEntry.IsNegativeExtraId(pool[i].id);
+                    if (valid)
+                    {
+                        result.Add(pool[i]);
+                    }
+                }
+                if (result.Count > 0) return result;
+
+                for (int i = 0; i < pool.Count; i++)
+                {
+                    if (!BuildActionTileEntry.IsNegativeExtraId(pool[i].id))
+                    {
+                        result.Add(pool[i]);
+                    }
+                }
+                if (result.Count > 0) return result;
+            }
+
+            return pool;
         }
 
         private void Start()
@@ -282,7 +340,7 @@ namespace HablaConmigo.Activities
             if (newPhraseButton != null) newPhraseButton.gameObject.SetActive(false);
             if (actButton != null) actButton.interactable = false;
 
-            string[] headers = { "Quién", "Qué hace", "Con qué", "Dónde / Emoción" };
+            string[] headers = { "Quién", "Qué hace", "Qué / Con qué", "Dónde / Emoción" };
             Color[] colors = { RewardAmber, CalmBlue, SuccessGreen, SoftCoral };
 
             if (slots != null)
@@ -322,11 +380,13 @@ namespace HablaConmigo.Activities
             BuildActionSlotRole role = (BuildActionSlotRole)_focusedSlotIndex;
             if (trayPromptLabel != null)
             {
+                BuildActionTileEntry chosenAction = _placedEntries[(int)BuildActionSlotRole.Action];
+                bool usesConnector = chosenAction != null && !string.IsNullOrEmpty(chosenAction.GetEffectiveObjectConnector());
                 trayPromptLabel.text = role switch
                 {
                     BuildActionSlotRole.Who => "Toca o arrastra: ¿Quién?",
                     BuildActionSlotRole.Action => "Toca o arrastra: ¿Qué hace?",
-                    BuildActionSlotRole.Object => "Toca o arrastra: ¿Con qué?",
+                    BuildActionSlotRole.Object => usesConnector ? "Toca o arrastra: ¿Con qué?" : "Toca o arrastra: ¿Qué?",
                     _ => "Toca o arrastra: ¿Dónde o cómo se siente?"
                 };
             }
@@ -339,7 +399,10 @@ namespace HablaConmigo.Activities
             _currentTrayEntries.Clear();
             if (actionCatalog == null || trayTiles == null) return;
 
-            List<BuildActionTileEntry> pool = actionCatalog.GetByRole(role);
+            List<BuildActionTileEntry> pool = FilterCompatibleEntries(
+                actionCatalog,
+                role,
+                _placedEntries[(int)BuildActionSlotRole.Action]);
             int maxOptions = Mathf.Min(
                 role == BuildActionSlotRole.Who ? 3 : GetTrayOptionCountForLevel(_activeProfile.starLevel),
                 trayTiles.Length);
@@ -350,32 +413,6 @@ namespace HablaConmigo.Activities
                 {
                     _currentTrayEntries.Add(pool[i]);
                 }
-            }
-            else if (role == BuildActionSlotRole.Object)
-            {
-                // Include at least 1 sensible object and 1 funny/unexpected object when available.
-                BuildActionTileEntry chosenAction = _placedEntries[(int)BuildActionSlotRole.Action];
-                var sensible = new List<BuildActionTileEntry>();
-                var funny = new List<BuildActionTileEntry>();
-                for (int i = 0; i < pool.Count; i++)
-                {
-                    if (IsFunnyCombination(chosenAction, pool[i])) funny.Add(pool[i]);
-                    else sensible.Add(pool[i]);
-                }
-                Shuffle(sensible);
-                Shuffle(funny);
-
-                if (sensible.Count > 0) _currentTrayEntries.Add(sensible[0]);
-                if (funny.Count > 0 && _currentTrayEntries.Count < maxOptions) _currentTrayEntries.Add(funny[0]);
-                for (int i = 1; i < sensible.Count && _currentTrayEntries.Count < maxOptions; i++)
-                {
-                    _currentTrayEntries.Add(sensible[i]);
-                }
-                for (int i = 1; i < funny.Count && _currentTrayEntries.Count < maxOptions; i++)
-                {
-                    _currentTrayEntries.Add(funny[i]);
-                }
-                Shuffle(_currentTrayEntries);
             }
             else
             {
@@ -490,6 +527,34 @@ namespace HablaConmigo.Activities
             {
                 _selectedTile.SetSelected(false);
                 _selectedTile = null;
+            }
+
+            bool clearedIncompatible = false;
+            if (entry.role == BuildActionSlotRole.Action)
+            {
+                int objIdx = (int)BuildActionSlotRole.Object;
+                if (_activeSlotCount >= 3 && _placedEntries[objIdx] != null && !entry.IsCompatibleObject(_placedEntries[objIdx].id))
+                {
+                    _placedEntries[objIdx] = null;
+                    if (slots != null && objIdx < slots.Length && slots[objIdx] != null) slots[objIdx].ClearTile();
+                    clearedIncompatible = true;
+                }
+
+                int extraIdx = (int)BuildActionSlotRole.PlaceOrEmotion;
+                if (_activeSlotCount >= 4 && _placedEntries[extraIdx] != null && !entry.IsCompatibleExtra(_placedEntries[extraIdx].id))
+                {
+                    _placedEntries[extraIdx] = null;
+                    if (slots != null && extraIdx < slots.Length && slots[extraIdx] != null) slots[extraIdx].ClearTile();
+                    clearedIncompatible = true;
+                }
+
+                if (clearedIncompatible)
+                {
+                    _lastLoggedPhraseKey = string.Empty;
+                    if (repeatSentenceButton != null) repeatSentenceButton.gameObject.SetActive(false);
+                    if (newPhraseButton != null) newPhraseButton.gameObject.SetActive(false);
+                    SetSpeech($"Ahora elige una ficha que combine con {entry.displayWord.ToLowerInvariant()}.");
+                }
             }
 
             if (entry.role == BuildActionSlotRole.Who && !string.IsNullOrEmpty(entry.characterId))

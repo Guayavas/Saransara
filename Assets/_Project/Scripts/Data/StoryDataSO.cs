@@ -78,6 +78,22 @@ namespace HablaConmigo.Data
         {
             return $"{expectedFirstId}->{expectedSecondId}";
         }
+
+        public string GetPositiveFeedback(string fallback = "¡Muy bien!")
+        {
+            if (twoStarOptions != null)
+            {
+                for (int i = 0; i < twoStarOptions.Count; i++)
+                {
+                    StoryChoiceOption opt = twoStarOptions[i];
+                    if (opt != null && opt.isCorrect && !string.IsNullOrWhiteSpace(opt.gentleFeedback))
+                    {
+                        return opt.gentleFeedback.Trim();
+                    }
+                }
+            }
+            return fallback;
+        }
     }
 
     [CreateAssetMenu(fileName = "StoryData", menuName = "HablaConmigo/Story Data")]

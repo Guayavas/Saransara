@@ -13,7 +13,8 @@ namespace HablaConmigo.Activities
 {
     public class StoriesActivityController : MonoBehaviour
     {
-        private const float StepAdvanceDelaySeconds = 1.35f;
+        public const float PostNarrationPauseSeconds = 0.6f;
+        private const float MaxNarrationWaitSeconds = 25f;
 
         private static readonly Color CalmBlue = new Color(0.290f, 0.565f, 0.886f, 1f); // #4A90E2
         private static readonly Color SuccessGreen = new Color(0.361f, 0.769f, 0.537f, 1f); // #5CC489
@@ -161,6 +162,7 @@ namespace HablaConmigo.Activities
                 repeatNarrationButton.onClick.RemoveAllListeners();
                 repeatNarrationButton.onClick.AddListener(() =>
                 {
+                    if (_stepResolved) return;
                     StoryStepData step = GetCurrentStep();
                     if (step == null) return;
                     AudioManager.EnsureInstance().PlayTap();
@@ -398,7 +400,7 @@ namespace HablaConmigo.Activities
             StoryStepData step = GetCurrentStep();
             if (step == null) return;
 
-            CompleteCurrentStep(step.stepId, "¡Muy bien!", true);
+            CompleteCurrentStep(step.stepId, step.GetPositiveFeedback("¡Muy bien!"), true);
         }
 
         private void SetupTwoStarChallenge(StoryStepData step)
@@ -458,7 +460,10 @@ namespace HablaConmigo.Activities
                         if (twoStarOptionButtons[i] != null) twoStarOptionButtons[i].interactable = false;
                     }
                 }
-                CompleteCurrentStep(step.stepId, option.gentleFeedback, true);
+                string praise = string.IsNullOrWhiteSpace(option.gentleFeedback)
+                    ? step.GetPositiveFeedback("¡Muy bien!")
+                    : option.gentleFeedback;
+                CompleteCurrentStep(step.stepId, praise, true);
                 return;
             }
 
@@ -624,7 +629,7 @@ namespace HablaConmigo.Activities
                             if (sequenceSlots[i] != null) sequenceSlots[i].SetLocked(true);
                         }
                     }
-                    CompleteCurrentStep(step.stepId, "¡Excelente orden!", true);
+                    CompleteCurrentStep(step.stepId, step.GetPositiveFeedback("¡Excelente orden!"), true);
                 }
                 else
                 {
@@ -713,12 +718,22 @@ namespace HablaConmigo.Activities
                 }
             }
 
-            _advanceCoroutine = StartCoroutine(AdvanceStepAfterDelay());
+            _advanceCoroutine = StartCoroutine(AdvanceStepAfterNarration());
         }
 
-        private IEnumerator AdvanceStepAfterDelay()
+        private IEnumerator AdvanceStepAfterNarration()
         {
-            yield return new WaitForSeconds(StepAdvanceDelaySeconds);
+            // Allow AudioSource / NativeTTSBridge one frame to register active playback.
+            yield return null;
+
+            float waited = 0f;
+            while (AudioManager.Instance != null && AudioManager.Instance.IsVoicePlaying && waited < MaxNarrationWaitSeconds)
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            yield return new WaitForSeconds(PostNarrationPauseSeconds);
             _advanceCoroutine = null;
             _stepIndex++;
             if (_activeStory != null && _stepIndex < _activeStory.steps.Count)

@@ -1,6 +1,7 @@
 using HablaConmigo.Core;
 using HablaConmigo.Data;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HablaConmigo.Audio
 {
@@ -20,6 +21,8 @@ namespace HablaConmigo.Audio
         private SensoryMode _currentMode = SensoryMode.Dinamico;
 
         public SensoryMode CurrentSensoryMode => _currentMode;
+
+        public bool IsVoicePlaying => (_voiceSource != null && _voiceSource.isPlaying) || NativeTTSBridge.IsSpeaking;
 
         public static AudioManager EnsureInstance()
         {
@@ -78,6 +81,28 @@ namespace HablaConmigo.Audio
 
             EnsureFallbackClips();
             ApplySensoryMode(_currentMode);
+            SceneManager.activeSceneChanged += HandleActiveSceneChanged;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance != this) return;
+            SceneManager.activeSceneChanged -= HandleActiveSceneChanged;
+            StopVoice();
+            Instance = null;
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (Instance == this) StopVoice();
+        }
+
+        private void HandleActiveSceneChanged(Scene oldScene, Scene newScene)
+        {
+            if (oldScene.IsValid())
+            {
+                StopVoice();
+            }
         }
 
         public void ApplySensoryPreset(SensoryPreset preset)

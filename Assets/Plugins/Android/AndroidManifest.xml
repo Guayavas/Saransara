@@ -3,6 +3,15 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     package="com.unity3d.player">
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="image/*" />
+        </intent>
+    </queries>
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
@@ -19,5 +28,15 @@
             </intent-filter>
             <meta-data android:name="unityplayer.UnityActivity" android:value="true" />
         </activity>
+        <activity
+            android:name="com.hablaconmigo.nativebridge.HablaConmigoMediaActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <provider
+            android:name="com.hablaconmigo.nativebridge.HablaConmigoTempPhotoProvider"
+            android:authorities="${applicationId}.hcmediaprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

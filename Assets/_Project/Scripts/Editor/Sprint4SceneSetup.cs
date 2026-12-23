@@ -79,10 +79,28 @@ namespace HablaConmigo.Editor
                 "Listo");
         }
 
+        [MenuItem("HablaConmigo/Sprint QA-2/Actualizar Catálogo Arma la Acción")]
+        public static void UpdateBuildActionCatalogForQa2()
+        {
+            Sprint1SceneSetup.EnsureFolder(BuildActionDataDir);
+            CreateOrUpdateBuildActionCatalog();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            RunQa2SelfCheck();
+
+            EditorUtility.DisplayDialog(
+                "Habla Conmigo - Sprint QA-2",
+                "Catálogo BuildActionCatalog.asset actualizado con reglas semánticas, conectores dinámicos y concordancia de género.\n\n" +
+                "Auto-verificación QA-2 completada sin errores.",
+                "Listo");
+        }
+
         [MenuItem("HablaConmigo/Sprint 4/Ejecutar Auto-Verificación")]
         public static void RunSelfCheck()
         {
             Sprint1SceneSetup.RunSelfCheck();
+            RunQa2SelfCheck();
 
             // Responsive placement across 4:3, 16:9 and 20:9 for centered actor & 2-actor story stage.
             var testCamGo = new GameObject("S4SelfCheckCam");
@@ -253,6 +271,57 @@ namespace HablaConmigo.Editor
             Debug.Log("[HablaConmigo] Auto-verificación Sprint 4 OK.");
         }
 
+        private static void RunQa2SelfCheck()
+        {
+            BuildActionCatalogSO baCatalog = AssetDatabase.LoadAssetAtPath<BuildActionCatalogSO>(BuildActionCatalogPath);
+            Assert(baCatalog != null && baCatalog.entries != null && baCatalog.entries.Count > 0, "Falta BuildActionCatalog.asset.");
+
+            // BUG-04: Level ★ never ends with a dangling connector.
+            List<BuildActionTileEntry> whos = baCatalog.GetByRole(BuildActionSlotRole.Who);
+            List<BuildActionTileEntry> actions = baCatalog.GetByRole(BuildActionSlotRole.Action);
+            BuildActionTileEntry defaultWho = whos.Count > 0 ? whos[0] : null;
+            for (int i = 0; i < actions.Count; i++)
+            {
+                BuildActionTileEntry act = actions[i];
+                string level1 = BuildActionActivityController.ComposeSentence(defaultWho, act, null, null, out _);
+                Assert(!level1.EndsWith(" con.") && !level1.EndsWith(" en.") && !level1.EndsWith(" a.") && !level1.EndsWith(" de."),
+                    $"Conector suelto en nivel ★: '{level1}'");
+
+                // BUG-05: Every verb has >=2 valid objects and >=2 positive/safe extras.
+                List<BuildActionTileEntry> objs = BuildActionActivityController.FilterCompatibleEntries(baCatalog, BuildActionSlotRole.Object, act);
+                Assert(objs.Count >= 2, $"Acción '{act.id}' tiene muy pocos objetos compatibles ({objs.Count}).");
+                for (int j = 0; j < objs.Count; j++)
+                {
+                    Assert(!BuildActionActivityController.IsFunnyCombination(act, objs[j]),
+                        $"Objeto incompatible filtrado para '{act.id}': '{objs[j].id}'");
+                }
+
+                List<BuildActionTileEntry> extras = BuildActionActivityController.FilterCompatibleEntries(baCatalog, BuildActionSlotRole.PlaceOrEmotion, act);
+                Assert(extras.Count >= 2, $"Acción '{act.id}' tiene muy pocos extras compatibles ({extras.Count}).");
+                for (int j = 0; j < extras.Count; j++)
+                {
+                    Assert(!BuildActionTileEntry.IsNegativeExtraId(extras[j].id),
+                        $"Emoción negativa permitida en '{act.id}': '{extras[j].id}'");
+                }
+            }
+
+            // Feminine agreement check.
+            BuildActionTileEntry nina = baCatalog.FindById("who_nina");
+            BuildActionTileEntry leer = baCatalog.FindById("act_leer");
+            BuildActionTileEntry libro = baCatalog.FindById("obj_libro");
+            BuildActionTileEntry tranquilo = baCatalog.FindById("ext_tranquilo");
+            string femSentence = BuildActionActivityController.ComposeSentence(nina, leer, libro, tranquilo, out _);
+            Assert(femSentence == "La niña lee un libro muy tranquila.",
+                $"Concordancia femenina inesperada: '{femSentence}'");
+
+            // Legacy asset fallback check (strips dangling " con" even before regenerating asset).
+            var legacyVerb = new BuildActionTileEntry { id = "legacy", displayWord = "Salta", spokenPhrase = "salta con", objectConnector = "" };
+            string legacyL1 = BuildActionActivityController.ComposeSentence(defaultWho, legacyVerb, null, null, out _);
+            Assert(!legacyL1.EndsWith(" con."), $"Fallback legacy dejó conector colgante: '{legacyL1}'");
+
+            Debug.Log("[HablaConmigo] Auto-verificación Sprint QA-2 OK.");
+        }
+
         private static void ValidateStoryAsset(string path)
         {
             StoryDataSO story = AssetDatabase.LoadAssetAtPath<StoryDataSO>(path);
@@ -276,6 +345,8 @@ namespace HablaConmigo.Editor
                         $"Opción ★★ de '{step.stepId}' contiene muletilla prohibida.");
                 }
                 Assert(correctCount == 1, $"Paso '{step.stepId}' debe tener exactamente 1 opción correcta ★★.");
+                Assert(!string.IsNullOrWhiteSpace(step.GetPositiveFeedback(string.Empty)),
+                    $"Paso '{step.stepId}' debe tener retroalimentación positiva contextual parametrizada.");
                 Assert(step.threeStarOptions != null && step.threeStarOptions.Count >= 3, $"Paso '{step.stepId}' debe tener al menos 3 opciones ★★★.");
                 Assert(!string.IsNullOrEmpty(step.expectedFirstId) && !string.IsNullOrEmpty(step.expectedSecondId),
                     $"Paso '{step.stepId}' sin secuencia esperada ★★★.");
@@ -288,49 +359,82 @@ namespace HablaConmigo.Editor
             catalog.entries = new List<BuildActionTileEntry>
             {
                 // Who (3 cast members)
-                Tile("who_perrito", "Perrito", "Perrito", BuildActionSlotRole.Who, "Card_ani_perro.png", Sprint1SceneSetup.RewardAmber, characterId: "perrito"),
+                Tile("who_perrito", "Perrito", "El perrito", BuildActionSlotRole.Who, "Card_ani_perro.png", Sprint1SceneSetup.RewardAmber, characterId: "perrito"),
                 Tile("who_nino", "Niño", "El niño", BuildActionSlotRole.Who, "Card_fam_hermano.png", Sprint1SceneSetup.CalmBlue, characterId: "nino"),
-                Tile("who_nina", "Niña", "La niña", BuildActionSlotRole.Who, "Card_fam_hermana.png", Sprint1SceneSetup.SoftCoral, characterId: "nina"),
+                Tile("who_nina", "Niña", "La niña", BuildActionSlotRole.Who, "Card_fam_hermana.png", Sprint1SceneSetup.SoftCoral, characterId: "nina", isFeminine: true),
 
-                // Actions (with sensible object lists to detect funny/unexpected combos)
+                // Actions (base verb without dangling connectors; connector inserted only when an object slot is filled)
                 Tile("act_comer", "Come", "come", BuildActionSlotRole.Action, "Card_acc_comer.png", Sprint1SceneSetup.CalmBlue,
-                    anim: CharacterAction.Talk, face: FaceExpression.Feliz, sensible: new[] { "obj_manzana", "obj_pastel", "obj_pan" }),
-                Tile("act_jugar", "Juega", "juega con", BuildActionSlotRole.Action, "Card_acc_jugar.png", Sprint1SceneSetup.CalmBlue,
-                    anim: CharacterAction.Celebrate, face: FaceExpression.Feliz, sensible: new[] { "obj_pelota", "obj_juguete" }),
-                Tile("act_saltar", "Salta", "salta con", BuildActionSlotRole.Action, "Card_acc_saltar.png", Sprint1SceneSetup.CalmBlue,
-                    anim: CharacterAction.Celebrate, face: FaceExpression.Sorpresa, sensible: new[] { "obj_pelota", "obj_zapato" }),
-                Tile("act_caminar", "Camina", "camina con", BuildActionSlotRole.Action, "Card_acc_caminar.png", Sprint1SceneSetup.CalmBlue,
-                    anim: CharacterAction.Walk, face: FaceExpression.Neutral, sensible: new[] { "obj_zapato", "obj_mochila" }),
+                    anim: CharacterAction.Talk, face: FaceExpression.Feliz,
+                    sensible: new[] { "obj_manzana", "obj_pastel", "obj_pan", "obj_galleta" },
+                    connector: "",
+                    compatibleExtras: new[] { "ext_feliz", "ext_tranquilo", "ext_mesa", "ext_silla" }),
+                Tile("act_beber", "Bebe", "bebe", BuildActionSlotRole.Action, "Card_acc_beber.png", Sprint1SceneSetup.CalmBlue,
+                    anim: CharacterAction.Talk, face: FaceExpression.Feliz,
+                    sensible: new[] { "obj_agua", "obj_leche", "obj_jugo" },
+                    connector: "",
+                    compatibleExtras: new[] { "ext_feliz", "ext_tranquilo", "ext_mesa", "ext_silla" }),
+                Tile("act_jugar", "Juega", "juega", BuildActionSlotRole.Action, "Card_acc_jugar.png", Sprint1SceneSetup.CalmBlue,
+                    anim: CharacterAction.Celebrate, face: FaceExpression.Feliz,
+                    sensible: new[] { "obj_pelota", "obj_juguete", "obj_auto" },
+                    connector: "con",
+                    compatibleExtras: new[] { "ext_feliz", "ext_emocionado", "ext_tranquilo", "ext_orgulloso" }),
                 Tile("act_leer", "Lee", "lee", BuildActionSlotRole.Action, "Card_acc_leer.png", Sprint1SceneSetup.CalmBlue,
-                    anim: CharacterAction.Talk, face: FaceExpression.Pensando, sensible: new[] { "obj_libro" }),
-                Tile("act_dormir", "Duerme", "duerme con", BuildActionSlotRole.Action, "Card_acc_dormir.png", Sprint1SceneSetup.CalmBlue,
-                    anim: CharacterAction.Sad, face: FaceExpression.Pensando, sensible: new[] { "obj_juguete", "obj_libro" }),
-                Tile("act_cantar", "Canta", "canta con", BuildActionSlotRole.Action, "Card_acc_cantar.png", Sprint1SceneSetup.CalmBlue,
-                    anim: CharacterAction.Celebrate, face: FaceExpression.Feliz, sensible: new[] { "obj_juguete", "obj_pelota" }),
-                Tile("act_ayudar", "Ayuda", "ayuda con", BuildActionSlotRole.Action, "Card_acc_ayudar.png", Sprint1SceneSetup.CalmBlue,
-                    anim: CharacterAction.Encourage, face: FaceExpression.Animo, sensible: new[] { "obj_mochila", "obj_plato", "obj_libro" }),
+                    anim: CharacterAction.Talk, face: FaceExpression.Pensando,
+                    sensible: new[] { "obj_libro", "obj_cuento" },
+                    connector: "",
+                    compatibleExtras: new[] { "ext_feliz", "ext_tranquilo", "ext_mesa", "ext_silla", "ext_cama" }),
+                Tile("act_caminar", "Camina", "camina", BuildActionSlotRole.Action, "Card_acc_caminar.png", Sprint1SceneSetup.CalmBlue,
+                    anim: CharacterAction.Walk, face: FaceExpression.Neutral,
+                    sensible: new[] { "obj_zapato", "obj_mochila" },
+                    connector: "con",
+                    compatibleExtras: new[] { "ext_feliz", "ext_tranquilo", "ext_emocionado", "ext_orgulloso" }),
+                Tile("act_saltar", "Salta", "salta", BuildActionSlotRole.Action, "Card_acc_saltar.png", Sprint1SceneSetup.CalmBlue,
+                    anim: CharacterAction.Celebrate, face: FaceExpression.Sorpresa,
+                    sensible: new[] { "obj_pelota", "obj_zapato" },
+                    connector: "con",
+                    compatibleExtras: new[] { "ext_feliz", "ext_emocionado", "ext_orgulloso" }),
+                Tile("act_ayudar", "Ayuda", "ayuda", BuildActionSlotRole.Action, "Card_acc_ayudar.png", Sprint1SceneSetup.CalmBlue,
+                    anim: CharacterAction.Encourage, face: FaceExpression.Animo,
+                    sensible: new[] { "obj_mochila", "obj_plato", "obj_juguete", "obj_libro" },
+                    connector: "con",
+                    compatibleExtras: new[] { "ext_feliz", "ext_tranquilo", "ext_orgulloso", "ext_mesa" }),
+                Tile("act_lavar", "Lava", "lava", BuildActionSlotRole.Action, "Card_acc_lavar.png", Sprint1SceneSetup.CalmBlue,
+                    anim: CharacterAction.Encourage, face: FaceExpression.Feliz,
+                    sensible: new[] { "obj_plato", "obj_vaso", "obj_manzana" },
+                    connector: "",
+                    compatibleExtras: new[] { "ext_feliz", "ext_tranquilo", "ext_orgulloso" }),
 
-                // Objects (everyday + playful contrast)
+                // Objects (natural Spanish articles)
                 Tile("obj_manzana", "Manzana", "una manzana", BuildActionSlotRole.Object, "Card_com_manzana.png", Sprint1SceneSetup.SuccessGreen),
-                Tile("obj_pelota", "Pelota", "la pelota", BuildActionSlotRole.Object, "Card_obj_pelota.png", Sprint1SceneSetup.SuccessGreen),
-                Tile("obj_libro", "Libro", "un libro", BuildActionSlotRole.Object, "Card_obj_libro.png", Sprint1SceneSetup.SuccessGreen),
                 Tile("obj_pastel", "Pastel", "un pastel", BuildActionSlotRole.Object, "Card_com_pastel.png", Sprint1SceneSetup.SuccessGreen),
-                Tile("obj_zapato", "Zapato", "un zapato", BuildActionSlotRole.Object, "Card_obj_zapato.png", Sprint1SceneSetup.SuccessGreen),
                 Tile("obj_pan", "Pan", "un pan", BuildActionSlotRole.Object, "Card_com_pan.png", Sprint1SceneSetup.SuccessGreen),
-                Tile("obj_mochila", "Mochila", "la mochila", BuildActionSlotRole.Object, "Card_obj_mochila.png", Sprint1SceneSetup.SuccessGreen),
-                Tile("obj_plato", "Plato", "el plato", BuildActionSlotRole.Object, "Card_obj_plato.png", Sprint1SceneSetup.SuccessGreen),
+                Tile("obj_galleta", "Galleta", "una galleta", BuildActionSlotRole.Object, "Card_com_galleta.png", Sprint1SceneSetup.SuccessGreen),
+                Tile("obj_agua", "Agua", "agua", BuildActionSlotRole.Object, "Card_obj_agua.png", Sprint1SceneSetup.SuccessGreen),
+                Tile("obj_leche", "Leche", "leche", BuildActionSlotRole.Object, "Card_com_leche.png", Sprint1SceneSetup.SuccessGreen),
+                Tile("obj_jugo", "Jugo", "jugo", BuildActionSlotRole.Object, "Card_com_jugo.png", Sprint1SceneSetup.SuccessGreen),
+                Tile("obj_pelota", "Pelota", "la pelota", BuildActionSlotRole.Object, "Card_obj_pelota.png", Sprint1SceneSetup.SuccessGreen),
                 Tile("obj_juguete", "Juguete", "el juguete", BuildActionSlotRole.Object, "Card_obj_juguete.png", Sprint1SceneSetup.SuccessGreen),
+                Tile("obj_auto", "Carrito", "el carrito", BuildActionSlotRole.Object, "Card_obj_auto.png", Sprint1SceneSetup.SuccessGreen),
+                Tile("obj_libro", "Libro", "un libro", BuildActionSlotRole.Object, "Card_obj_libro.png", Sprint1SceneSetup.SuccessGreen),
+                Tile("obj_cuento", "Cuento", "un cuento", BuildActionSlotRole.Object, "Card_obj_libro.png", Sprint1SceneSetup.SuccessGreen),
+                Tile("obj_zapato", "Zapatos", "sus zapatos", BuildActionSlotRole.Object, "Card_obj_zapato.png", Sprint1SceneSetup.SuccessGreen),
+                Tile("obj_mochila", "Mochila", "su mochila", BuildActionSlotRole.Object, "Card_obj_mochila.png", Sprint1SceneSetup.SuccessGreen),
+                Tile("obj_plato", "Plato", "el plato", BuildActionSlotRole.Object, "Card_obj_plato.png", Sprint1SceneSetup.SuccessGreen),
+                Tile("obj_vaso", "Vaso", "el vaso", BuildActionSlotRole.Object, "Card_obj_vaso.png", Sprint1SceneSetup.SuccessGreen),
 
-                // Place / Emotion (4th slot for ★★★)
+                // Place / Emotion (4th slot for ★★★ — positive and safe tone only)
                 Tile("ext_feliz", "Feliz", "muy feliz", BuildActionSlotRole.PlaceOrEmotion, "Card_emo_feliz.png", Sprint1SceneSetup.SoftCoral,
                     anim: CharacterAction.Celebrate, face: FaceExpression.Feliz, isEmotion: true),
-                Tile("ext_sorprendido", "Sorprendido", "muy sorprendido", BuildActionSlotRole.PlaceOrEmotion, "Card_emo_sorprendido.png", Sprint1SceneSetup.SoftCoral,
-                    anim: CharacterAction.Surprised, face: FaceExpression.Sorpresa, isEmotion: true),
-                Tile("ext_triste", "Triste", "un poco triste", BuildActionSlotRole.PlaceOrEmotion, "Card_emo_triste.png", Sprint1SceneSetup.SoftCoral,
-                    anim: CharacterAction.Sad, face: FaceExpression.Pensando, isEmotion: true),
                 Tile("ext_tranquilo", "Tranquilo", "muy tranquilo", BuildActionSlotRole.PlaceOrEmotion, "Card_emo_tranquilo.png", Sprint1SceneSetup.SoftCoral,
-                    anim: CharacterAction.Idle, face: FaceExpression.Neutral, isEmotion: true),
+                    anim: CharacterAction.Idle, face: FaceExpression.Neutral, isEmotion: true, femininePhrase: "muy tranquila"),
+                Tile("ext_emocionado", "Emocionado", "muy emocionado", BuildActionSlotRole.PlaceOrEmotion, "Card_emo_emocionado.png", Sprint1SceneSetup.SoftCoral,
+                    anim: CharacterAction.Celebrate, face: FaceExpression.Feliz, isEmotion: true, femininePhrase: "muy emocionada"),
+                Tile("ext_orgulloso", "Orgulloso", "muy orgulloso", BuildActionSlotRole.PlaceOrEmotion, "Card_emo_orgulloso.png", Sprint1SceneSetup.SoftCoral,
+                    anim: CharacterAction.Encourage, face: FaceExpression.Feliz, isEmotion: true, femininePhrase: "muy orgullosa"),
                 Tile("ext_mesa", "En la mesa", "en la mesa", BuildActionSlotRole.PlaceOrEmotion, "Card_obj_mesa.png", Sprint1SceneSetup.SoftCoral,
+                    anim: CharacterAction.Idle, face: FaceExpression.Feliz),
+                Tile("ext_silla", "En la silla", "en la silla", BuildActionSlotRole.PlaceOrEmotion, "Card_obj_silla.png", Sprint1SceneSetup.SoftCoral,
                     anim: CharacterAction.Idle, face: FaceExpression.Feliz),
                 Tile("ext_cama", "En la cama", "en la cama", BuildActionSlotRole.PlaceOrEmotion, "Card_obj_cama.png", Sprint1SceneSetup.SoftCoral,
                     anim: CharacterAction.Idle, face: FaceExpression.Neutral)
@@ -1648,7 +1752,11 @@ namespace HablaConmigo.Editor
             CharacterAction anim = CharacterAction.Talk,
             FaceExpression face = FaceExpression.Feliz,
             string[] sensible = null,
-            bool isEmotion = false)
+            bool isEmotion = false,
+            string connector = "",
+            string[] compatibleExtras = null,
+            bool isFeminine = false,
+            string femininePhrase = null)
         {
             return new BuildActionTileEntry
             {
@@ -1661,8 +1769,12 @@ namespace HablaConmigo.Editor
                 characterId = characterId,
                 characterAction = anim,
                 expression = face,
+                objectConnector = connector ?? string.Empty,
                 sensibleObjectIds = sensible,
-                isEmotionModifier = isEmotion
+                compatibleExtraIds = compatibleExtras,
+                isEmotionModifier = isEmotion,
+                isFeminineSubject = isFeminine,
+                feminineSpokenPhrase = femininePhrase
             };
         }
 

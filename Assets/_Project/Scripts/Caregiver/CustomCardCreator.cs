@@ -74,6 +74,8 @@ namespace HablaConmigo.Caregiver
         [SerializeField] private AspectRatioFitter cameraPreviewAspect;
         [SerializeField] private TextMeshProUGUI cameraStatusText;
         [SerializeField] private CooldownButton cameraCaptureButton;
+        [SerializeField] private CooldownButton cameraConfirmButton;
+        [SerializeField] private CooldownButton cameraRetakeButton;
         [SerializeField] private CooldownButton cameraSwitchButton;
         [SerializeField] private CooldownButton cameraCancelButton;
 
@@ -139,6 +141,8 @@ namespace HablaConmigo.Caregiver
 
         private bool _listenersBound;
         private bool _isOpeningCamera;
+        private bool _isWaitingNativeMedia;
+        private Texture2D _pendingCameraCapture;
         private WebCamTexture _activeWebCam;
         private WebCamDevice[] _cameraDevices;
         private int _cameraDeviceIndex;
@@ -193,6 +197,11 @@ namespace HablaConmigo.Caregiver
 
         private void Update()
         {
+            if (NativeMediaBridge.TryConsumePendingResult(out string mediaPath, out string mediaErr, out Action<string, string> mediaCallback))
+            {
+                mediaCallback?.Invoke(mediaPath, mediaErr);
+            }
+
             if (_activeWebCam != null && _activeWebCam.isPlaying && cameraPreviewRawImage != null)
             {
                 UpdateCameraPreviewTransform();
@@ -235,6 +244,8 @@ namespace HablaConmigo.Caregiver
             if (basePickerCloseButton != null) basePickerCloseButton.onClick.AddListener(CloseBaseCardPicker);
 
             if (cameraCaptureButton != null) cameraCaptureButton.onClick.AddListener(HandleCaptureCameraPhoto);
+            if (cameraConfirmButton != null) cameraConfirmButton.onClick.AddListener(HandleConfirmCapturedPhoto);
+            if (cameraRetakeButton != null) cameraRetakeButton.onClick.AddListener(HandleRetakeCameraPhoto);
             if (cameraSwitchButton != null) cameraSwitchButton.onClick.AddListener(HandleSwitchCamera);
             if (cameraCancelButton != null) cameraCancelButton.onClick.AddListener(CloseCameraModal);
 
@@ -376,6 +387,8 @@ namespace HablaConmigo.Caregiver
                 return;
             }
 
+            if (_isWaitingNativeMedia) return;
+
 #if UNITY_EDITOR
             string path = EditorUtility.OpenFilePanel("Elegir foto (PNG/JPG)", "", "png,jpg,jpeg");
             if (string.IsNullOrEmpty(path)) return;
@@ -383,27 +396,53 @@ namespace HablaConmigo.Caregiver
             try
             {
                 byte[] bytes = File.ReadAllBytes(path);
-                var decoded = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                if (!ImageConversion.LoadImage(decoded, bytes, false))
+                Texture2D normalized = MediaFileManager.DecodeAndNormalizeImageBytes(bytes, MediaFileManager.MaxImageDimension);
+                if (normalized == null)
                 {
-                    DestroyUnityObject(decoded);
                     SetFeedback("No se pudo leer esa imagen. Usa PNG o JPG.", SoftCoral);
                     return;
                 }
 
-                Texture2D resized = MediaFileManager.ResizeTextureIfNeeded(decoded, MediaFileManager.MaxImageDimension);
-                DestroyUnityObject(decoded);
-                SetStagedImage(resized);
-                SetFeedback($"Foto lista ({resized.width}x{resized.height} px).", SuccessGreen);
+                SetStagedImage(normalized);
+                SetFeedback($"Foto lista ({normalized.width}x{normalized.height} px).", SuccessGreen);
             }
             catch (Exception ex)
             {
                 SetFeedback($"Error leyendo foto: {ex.Message}", SoftCoral);
             }
+#elif UNITY_ANDROID || UNITY_IOS
+            _isWaitingNativeMedia = true;
+            SetFeedback("Abriendo galería...", CalmBlue);
+            NativeMediaBridge.PickPhotoFromGallery(MediaFileManager.MaxImageDimension, OnNativeGalleryResult);
 #else
-            // shortcut: mobile native gallery picker plugin is not installed in v1.0; open live camera capture instead.
-            HandleOpenCamera();
+            SetFeedback("Selector de galería no disponible en esta plataforma.", SoftCoral);
 #endif
+        }
+
+        private void OnNativeGalleryResult(string filePath, string errorCode)
+        {
+            _isWaitingNativeMedia = false;
+
+            if (string.Equals(errorCode, "CANCELLED", StringComparison.Ordinal))
+            {
+                SetFeedback(string.Empty, TextMuted);
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(errorCode) || string.IsNullOrEmpty(filePath))
+            {
+                if (string.Equals(errorCode, "PERMISSION_DENIED", StringComparison.Ordinal))
+                {
+                    SetFeedback("Permiso de fotos denegado. Habilítalo en Ajustes.", SoftCoral);
+                }
+                else
+                {
+                    SetFeedback("No se pudo abrir o cargar la foto de la galería.", SoftCoral);
+                }
+                return;
+            }
+
+            LoadNormalizedTempImage(filePath, "Foto elegida");
         }
 
         private void HandleOpenCamera()
@@ -414,13 +453,123 @@ namespace HablaConmigo.Caregiver
                 return;
             }
 
-            if (_isOpeningCamera) return;
-            if (cameraModalRoot == null || cameraPreviewRawImage == null)
+            if (_isOpeningCamera || _isWaitingNativeMedia) return;
+
+#if UNITY_IOS && !UNITY_EDITOR
+            _isWaitingNativeMedia = true;
+            SetFeedback("Abriendo cámara...", CalmBlue);
+            NativeMediaBridge.CapturePhotoWithNativeCamera(MediaFileManager.MaxImageDimension, OnNativeCameraResult);
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            StartCoroutine(OpenAndroidNativeCameraCoroutine());
+#else
+            OpenWebCamFallbackModal();
+#endif
+        }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private IEnumerator OpenAndroidNativeCameraCoroutine()
+        {
+            _isWaitingNativeMedia = true;
+            SetFeedback("Abriendo cámara...", CalmBlue);
+
+            if (!UnityEngine.Android.Permission.HasUserAuthorizedPermission(UnityEngine.Android.Permission.Camera))
             {
-                SetFeedback("Vista de cámara no configurada. Re-ejecuta Sprint 5.", SoftCoral);
+                UnityEngine.Android.Permission.RequestUserPermission(UnityEngine.Android.Permission.Camera);
+                float permWait = 0f;
+                while (!UnityEngine.Android.Permission.HasUserAuthorizedPermission(UnityEngine.Android.Permission.Camera) && permWait < 6f)
+                {
+                    permWait += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+            }
+
+            if (!UnityEngine.Android.Permission.HasUserAuthorizedPermission(UnityEngine.Android.Permission.Camera))
+            {
+                _isWaitingNativeMedia = false;
+                SetFeedback("Permiso de cámara denegado.", SoftCoral);
+                yield break;
+            }
+
+            NativeMediaBridge.CapturePhotoWithNativeCamera(MediaFileManager.MaxImageDimension, OnNativeCameraResult);
+        }
+#endif
+
+        private void OnNativeCameraResult(string filePath, string errorCode)
+        {
+            _isWaitingNativeMedia = false;
+
+            if (string.Equals(errorCode, "CANCELLED", StringComparison.Ordinal))
+            {
+                SetFeedback(string.Empty, TextMuted);
                 return;
             }
 
+            if (string.Equals(errorCode, "NO_CAMERA", StringComparison.Ordinal)
+                || string.Equals(errorCode, "FALLBACK_WEBCAM", StringComparison.Ordinal))
+            {
+                OpenWebCamFallbackModal();
+                return;
+            }
+
+            if (string.Equals(errorCode, "PERMISSION_DENIED", StringComparison.Ordinal))
+            {
+                SetFeedback("Permiso de cámara denegado. Habilítalo en Ajustes.", SoftCoral);
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(errorCode) || string.IsNullOrEmpty(filePath))
+            {
+                SetFeedback("No se pudo obtener la foto de la cámara.", SoftCoral);
+                return;
+            }
+
+            LoadNormalizedTempImage(filePath, "Foto tomada");
+        }
+
+        private void LoadNormalizedTempImage(string tempFilePath, string label)
+        {
+            try
+            {
+                byte[] bytes = File.ReadAllBytes(tempFilePath);
+                Texture2D normalized = MediaFileManager.DecodeAndNormalizeImageBytes(bytes, MediaFileManager.MaxImageDimension);
+                if (normalized == null)
+                {
+                    SetFeedback("No se pudo procesar la foto seleccionada.", SoftCoral);
+                    return;
+                }
+
+                SetStagedImage(normalized);
+                SetFeedback($"{label} ({normalized.width}x{normalized.height} px).", SuccessGreen);
+            }
+            catch (Exception ex)
+            {
+                SetFeedback($"Error cargando foto: {ex.Message}", SoftCoral);
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(tempFilePath)) File.Delete(tempFilePath);
+                }
+                catch
+                {
+                    // Ignore temp cache cleanup errors.
+                }
+            }
+        }
+
+        private void OpenWebCamFallbackModal()
+        {
+            if (_isOpeningCamera) return;
+            if (cameraModalRoot == null || cameraPreviewRawImage == null)
+            {
+                SetFeedback("Vista de cámara no configurada. Re-ejecuta Sprint QA-1.", SoftCoral);
+                return;
+            }
+
+            ClearPendingCameraCapture();
+            ResetCameraPreviewTransform();
+            SetCameraModalConfirmMode(false);
             StartCoroutine(OpenCameraCoroutine());
         }
 
@@ -428,6 +577,8 @@ namespace HablaConmigo.Caregiver
         {
             _isOpeningCamera = true;
             cameraModalRoot.SetActive(true);
+            SetCameraModalConfirmMode(false);
+            ResetCameraPreviewTransform();
             if (cameraCaptureButton != null) cameraCaptureButton.interactable = false;
             if (cameraSwitchButton != null) cameraSwitchButton.interactable = false;
             if (cameraStatusText != null) cameraStatusText.text = "Abriendo cámara...";
@@ -530,12 +681,39 @@ namespace HablaConmigo.Caregiver
             if (cameraCaptureButton != null) cameraCaptureButton.interactable = true;
         }
 
+        private void ResetCameraPreviewTransform()
+        {
+            if (cameraPreviewRawImage == null) return;
+            cameraPreviewRawImage.rectTransform.localEulerAngles = Vector3.zero;
+            cameraPreviewRawImage.rectTransform.localScale = Vector3.one;
+            cameraPreviewRawImage.uvRect = new Rect(0f, 0f, 1f, 1f);
+        }
+
+        private void SetCameraModalConfirmMode(bool confirming)
+        {
+            if (cameraCaptureButton != null) cameraCaptureButton.gameObject.SetActive(!confirming);
+            if (cameraSwitchButton != null)
+            {
+                bool hasMultiple = _cameraDevices != null && _cameraDevices.Length > 1;
+                cameraSwitchButton.gameObject.SetActive(!confirming && hasMultiple);
+            }
+            if (cameraConfirmButton != null) cameraConfirmButton.gameObject.SetActive(confirming);
+            if (cameraRetakeButton != null) cameraRetakeButton.gameObject.SetActive(confirming);
+        }
+
+        private void ClearPendingCameraCapture()
+        {
+            DestroyUnityObject(_pendingCameraCapture);
+            _pendingCameraCapture = null;
+        }
+
         private void UpdateCameraPreviewTransform()
         {
             if (_activeWebCam == null || cameraPreviewRawImage == null) return;
 
             int angle = ((_activeWebCam.videoRotationAngle % 360) + 360) % 360;
             cameraPreviewRawImage.rectTransform.localEulerAngles = new Vector3(0f, 0f, -angle);
+            cameraPreviewRawImage.rectTransform.localScale = Vector3.one;
 
             bool mirrorV = _activeWebCam.videoVerticallyMirrored;
             cameraPreviewRawImage.uvRect = mirrorV
@@ -551,6 +729,8 @@ namespace HablaConmigo.Caregiver
         private void HandleSwitchCamera()
         {
             if (_cameraDevices == null || _cameraDevices.Length <= 1 || _isOpeningCamera) return;
+            ClearPendingCameraCapture();
+            SetCameraModalConfirmMode(false);
             int nextIndex = (_cameraDeviceIndex + 1) % _cameraDevices.Length;
             StartCoroutine(StartWebCamAtIndex(nextIndex));
         }
@@ -570,16 +750,73 @@ namespace HablaConmigo.Caregiver
                 return;
             }
 
-            SetStagedImage(captured);
+            if (cameraConfirmButton == null)
+            {
+                SetStagedImage(captured);
+                CloseCameraModal();
+                SetFeedback($"Foto tomada ({captured.width}x{captured.height} px).", SuccessGreen);
+                return;
+            }
+
+            ClearPendingCameraCapture();
+            _pendingCameraCapture = captured;
+            StopActiveWebCam();
+            ResetCameraPreviewTransform();
+
+            if (cameraPreviewRawImage != null)
+            {
+                cameraPreviewRawImage.texture = captured;
+            }
+            if (cameraPreviewAspect != null && captured.height > 0)
+            {
+                cameraPreviewAspect.aspectRatio = (float)captured.width / captured.height;
+            }
+            if (cameraStatusText != null)
+            {
+                cameraStatusText.text = "¿Se ve derecha? Toca 'Usar foto' o 'Repetir'.";
+            }
+            SetCameraModalConfirmMode(true);
+        }
+
+        private void HandleConfirmCapturedPhoto()
+        {
+            if (_pendingCameraCapture == null)
+            {
+                CloseCameraModal();
+                return;
+            }
+
+            Texture2D confirmed = _pendingCameraCapture;
+            _pendingCameraCapture = null;
+            SetStagedImage(confirmed);
             CloseCameraModal();
-            SetFeedback($"Foto tomada ({captured.width}x{captured.height} px).", SuccessGreen);
+            SetFeedback($"Foto tomada ({confirmed.width}x{confirmed.height} px).", SuccessGreen);
+        }
+
+        private void HandleRetakeCameraPhoto()
+        {
+            ClearPendingCameraCapture();
+            ResetCameraPreviewTransform();
+            SetCameraModalConfirmMode(false);
+            if (cameraPreviewRawImage != null) cameraPreviewRawImage.texture = null;
+            if (_cameraDevices != null && _cameraDevices.Length > 0)
+            {
+                StartCoroutine(StartWebCamAtIndex(_cameraDeviceIndex));
+            }
+            else
+            {
+                StartCoroutine(OpenCameraCoroutine());
+            }
         }
 
         private void CloseCameraModal()
         {
             _isOpeningCamera = false;
             StopActiveWebCam();
+            ClearPendingCameraCapture();
+            ResetCameraPreviewTransform();
             if (cameraPreviewRawImage != null) cameraPreviewRawImage.texture = null;
+            SetCameraModalConfirmMode(false);
             if (cameraModalRoot != null) cameraModalRoot.SetActive(false);
         }
 
@@ -1116,6 +1353,8 @@ namespace HablaConmigo.Caregiver
             bool hasPhoto = _previewSprite != null && !_imageRemoved;
             if (photoPreviewImage != null)
             {
+                photoPreviewImage.rectTransform.localEulerAngles = Vector3.zero;
+                photoPreviewImage.rectTransform.localScale = Vector3.one;
                 photoPreviewImage.sprite = hasPhoto ? _previewSprite : null;
                 photoPreviewImage.enabled = hasPhoto;
             }
