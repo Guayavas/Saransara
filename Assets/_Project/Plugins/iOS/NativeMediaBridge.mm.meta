@@ -31,7 +31,8 @@ PluginImporter:
       iPhone: iOS
     second:
       enabled: 1
-      settings: {}
+      settings:
+        CompileFlags: -fobjc-exceptions
   - first:
       tvOS: tvOS
     second:

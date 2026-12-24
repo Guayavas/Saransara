@@ -39,7 +39,8 @@ jobs:
             -archivePath "$GITHUB_WORKSPACE/HablaConmigo.xcarchive" \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            GCC_ENABLE_OBJC_EXCEPTIONS=YES
 
       - name: Empaquetar .ipa sin firmar
         run: |
